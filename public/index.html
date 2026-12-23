@@ -171,13 +171,15 @@ ul.lst small{color:var(--muted);display:block}
   .vit{min-width:0;padding:3px 4px;text-align:center}.vit b{font-size:17px}.vit span{font-size:9.5px;white-space:nowrap}
   #hudR{grid-column:1/-1;margin-left:0;display:grid;grid-template-columns:1.15fr 1fr 1fr 1.15fr;gap:4px}
   #hudR>*{min-height:34px;min-width:0}#hudR .vit{display:flex;align-items:center;justify-content:center}#hudR .vit span{display:none}#hudR .hbtn{padding:4px 2px;font-size:12px;white-space:nowrap}
-  #status{left:6px;max-width:74vw}#status div{font-size:11.5px}
+  #status{left:6px;max-width:66vw}#xpChip{right:6px}#status div{font-size:11.5px}
   #actBtn{right:12px;left:12px;bottom:calc(174px + env(safe-area-inset-bottom,0px));max-width:none;min-height:56px;font-size:16px;border-radius:16px;text-align:center}
   .lbl{font-size:12.5px;padding:6px 10px}}
 .pfHero{display:flex;align-items:center;gap:14px}.pfHero canvas{width:120px;height:144px;flex:none;border-radius:14px;background:radial-gradient(circle at 50% 78%,rgba(77,208,225,.22),rgba(77,208,225,0) 68%)}.pfInfo{flex:1;min-width:0}
 .goBar{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(5,18,21,0),rgba(5,18,21,.96) 26%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}.goBar .go{flex:none;box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}.goInfo{min-width:0;display:flex;flex-direction:column;gap:2px}.goInfo b{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media (pointer:coarse) and (min-width:521px){#actBtn{bottom:calc(174px + env(safe-area-inset-bottom,0px));left:16px;right:auto;max-width:486px;min-width:300px}}
 @media (pointer:coarse) and (max-height:520px){#stDock{max-width:232px;gap:4px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}#stDock button{min-height:32px;font-size:12px;background:rgba(6,22,26,.78)}#actBtn{bottom:calc(126px + env(safe-area-inset-bottom,0px))}}
+.xp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px}.xp b{color:var(--accent);font-size:13.5px}.xp span{font-size:13px;color:var(--muted)}.xp i{flex:1 1 100%;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;display:block}.xp u{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;text-decoration:none}
+#xpChip{position:fixed;right:10px;top:64px;z-index:4;pointer-events:none;background:rgba(6,22,26,.82);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -229,6 +231,7 @@ ul.lst small{color:var(--muted);display:block}
   </div>
 </div>
 <div id="hint">Phím W A S D để đi · E để thao tác · hoặc bấm vào tên trạm</div>
+<div id="xpChip"></div>
 <div id="stDock" aria-label="Đi tới vị trí"></div>
 <div id="joy" aria-label="Cần điều khiển di chuyển"><em>DI CHUYỂN</em><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><div id="joyK"></div></div>
 <button id="actBtn" type="button"></button>
@@ -246,6 +249,7 @@ ul.lst small{color:var(--muted);display:block}
       <div class="pfHero">
         <canvas id="pfCanvas" width="300" height="360" aria-hidden="true"></canvas>
         <div class="pfInfo"><h2 style="margin:0" id="pfName">Điều dưỡng trực</h2><div class="note" id="pfSub"></div>
+        <div class="xp" id="pfXp"><b id="xpLv"></b><span id="xpPts"></span><i><u id="xpBar"></u></i></div>
         <div class="row" style="gap:8px;margin-top:12px"><button class="ghost" id="bEditChar" type="button" style="padding:9px 14px">Sửa nhân vật</button><button class="ghost insBtn" id="bInstall2" type="button" style="display:none;padding:9px 14px">Cài đặt ứng dụng</button></div></div>
       </div>
       <div class="acct" id="acct" style="display:none">
@@ -1832,7 +1836,10 @@ function saveRecord(r) {
   REC.push(r); if (REC.length > 300) REC = REC.slice(-300); lsSet('medsim.records', REC);
   if (ONLINE && PF.token) api('score', { token: PF.token, sc: r.sc, mode: r.mode, score: r.score, outcome: r.how, sim_time: Math.round(r.t) });
 }
+function xpInfo() { var keys = Object.keys(SC), xp = 0, lv = 1; keys.forEach(function (k) { xp += bestOf(k) || 0; }); LEVELS.forEach(function (L) { if (levelOpen(L.n)) lv = L.n; }); return { xp: xp, max: keys.length * 100, lv: lv, name: LEVELS[lv - 1].name }; }
+function xpPaint() { var x = xpInfo(); $('xpLv').textContent = 'Cấp độ ' + x.lv + ' · ' + x.name; $('xpPts').textContent = x.xp + ' điểm kinh nghiệm'; $('xpBar').style.width = Math.round(x.xp / x.max * 100) + '%'; $('xpChip').textContent = 'Cấp ' + x.lv + ' · ' + x.xp + ' KN'; }
 function renderLevels() {
+  xpPaint();
   var box = $('scList'); box.innerHTML = '';
   LEVELS.forEach(function (L) {
     var open = levelOpen(L.n), h = el('div', 'lvh'); h.appendChild(el('b', null, 'Cấp độ ' + L.n + ' · ' + L.name)); h.appendChild(el('span', null, open ? L.note : 'Khóa: cần đạt từ 50 điểm ở một ca cấp độ ' + (L.n - 1) + '.')); box.appendChild(h);
@@ -2153,6 +2160,136 @@ NURX.dka = { by: 10, rec: 'Tôi nghĩ người bệnh nhiễm toan ceton đái t
   safe: { on: 'ins', q: ['Chuẩn bị bơm tiêm điện insulin thế nào cho an toàn?', 'Pha 50 đơn vị insulin nhanh đủ 50 ml NaCl 0,9%, dán nhãn, hai người kiểm tra độc lập liều và tốc độ', 'Insulin là thuốc nguy cơ cao; nồng độ 1 đơn vị/ml giúp tránh nhầm tốc độ.', 'Rút insulin bằng bơm tiêm 5 ml thông thường cho nhanh', 'Phải dùng bơm tiêm insulin có vạch đơn vị để tránh sai liều gấp nhiều lần.', 'Pha xong chạy ngay, không cần người thứ hai kiểm tra', 'Thuốc nguy cơ cao cần kiểm tra chéo.', [1, 2, 0]] } };
 
 LEVELS[0].list.push('tm', 'heat'); LEVELS[1].list.push('asthma', 'sz', 'acs', 'stroke', 'gib', 'dka');
+/* ============ 2k. BỐN CA CẤP ĐỘ 1 BỔ SUNG: phản vệ độ I, phản vệ độ II, đợt cấp COPD, tăng huyết áp cấp cứu ============ */
+/* ---- Phản vệ độ I ---- */
+GSC('ana1', { s0: 18, rate: 1.5, iv: true, temp: 37, gcs: [15, 14, 9], ok: { sbp: 122, dbp: 76, hr: 84, rr: 18, spo2: 98 }, crit: { sbp: 70, dbp: 40, hr: 136, rr: 32, spo2: 84 }, floor: function () { return S.done.stop != null ? 0 : 15; } }, {
+  level: 1, name: 'Phản vệ độ I (nhẹ) khi đang truyền thuốc', place: 'buồng bệnh', scale: 3, deleg: 15, hide: ['us', 'blood'], blurb: 'Mày đay, ngứa khi đang truyền kháng sinh. Ngừng thuốc, phân độ, theo dõi chuyển nặng.',
+  cat: { cm: 'Nhận biết và phân độ', hs: 'Xử trí' },
+  sbar: ['Nam 41 tuổi, 60 kg, viêm mô tế bào cẳng chân, đang truyền tĩnh mạch kháng sinh liều đầu được 10 phút.', 'Chưa ghi nhận tiền sử dị ứng thuốc. Có một đường truyền ngoại vi.', 'Nổi mày đay và ngứa ở ngực, hai tay, môi hơi phù. Không khó thở, không đau bụng. Mạch 92, huyết áp 113/70 mmHg, SpO2 96%.', 'Nghi phản vệ mức nhẹ. Bạn xử trí và theo dõi, sẵn sàng nếu chuyển nặng.'],
+  handover: 'Người bệnh bấm chuông gọi điều dưỡng', first: 'Cô ơi, tôi ngứa quá, nổi mẩn khắp người rồi.', hint: 'Người bệnh nổi mẩn ngứa khi đang truyền thuốc. Hãy đến giường bệnh.',
+  winTxt: 'Phản vệ độ I được khống chế, không chuyển nặng', win: 'Mày đay lui dần, người bệnh ổn định, đã bàn giao theo dõi 24 giờ', lose: 'Phản vệ chuyển nguy kịch do xử trí chậm, người bệnh ngừng tuần hoàn',
+  actions: [
+    GA('stop', 'bed', 'Xử trí tại chỗ', 'dd', 'hs', 8, 2, 'Ngừng ngay thuốc đang truyền, giữ lại đường truyền tĩnh mạch', [-3, -0.8], { key: true }),
+    GA('exam', 'bed', 'Nhận định', 'any', 'cm', 5, 4, 'Nhận định bốn cơ quan: da và niêm mạc, hô hấp, tuần hoàn, tiêu hóa', GR('Nhận định và phân độ', function (v) { return '<p>' + (v.k > 0.45 ? 'Mày đay lan nhanh, phù môi và mi mắt, bắt đầu khó thở, khàn tiếng: đã chuyển độ II, cần adrenalin tiêm bắp ngay.' : 'Mày đay, ngứa, phù nhẹ môi. Không khó thở, không khàn tiếng, không đau bụng, không nôn. Chỉ có triệu chứng da và niêm mạc: phản vệ độ I.') + '</p><p>' + vsTxt(v) + '.</p>'; })),
+    GA('box', 'cart', 'Chuẩn bị', 'dd', 'at', 4, 5, 'Mang hộp thuốc cấp cứu phản vệ đến cạnh giường, để sẵn adrenalin và bơm tiêm'),
+    GB('rest', 'bed', 'Xử trí tại chỗ', 'any', 4, 'at', 'Bôi thuốc chống ngứa, dặn người bệnh ngủ một giấc, sáng mai xem lại', 'Phản vệ độ I có thể chuyển nặng nhanh: phải theo dõi sát, ít nhất 24 giờ.', 6),
+    GMON(5), gChart('Ghi phiếu theo dõi: ban da, hô hấp, mạch, huyết áp, SpO2', 240),
+    GA('antihist', 'cart', 'Thuốc', 'bs', 'hs', 8, 12, 'Diphenhydramin hoặc methylprednisolon, uống hoặc tiêm theo y lệnh', [-8, -1.4], { key: true }),
+    GB('resume', 'cart', 'Thuốc', 'bs', 7, 'at', 'Truyền tiếp phần kháng sinh còn lại với tốc độ chậm hơn', 'Không dùng lại thuốc nghi gây phản vệ. Truyền tiếp có thể đẩy người bệnh sang độ II, III.', 15),
+    GA('reassess', 'bed', 'Nhận định', 'dd', 'cm', 5, null, 'Đánh giá lại sau dùng thuốc: ban da, hô hấp, mạch, huyết áp', GR('Đánh giá lại', function (v) { return '<p>' + (v.k > 0.2 ? 'Mày đay còn nhiều, chưa lui.' : 'Mày đay nhạt dần, hết ngứa. Không xuất hiện triệu chứng hô hấp, tiêu hóa.') + ' ' + vsTxt(v) + '.</p>'; }), { need: function () { return S.done.antihist != null ? null : 'Chưa dùng thuốc theo y lệnh'; }, key: true }),
+    GA('card', 'phone', 'Báo cáo', 'any', 'at', 3, null, 'Ghi thuốc nghi ngờ vào hồ sơ, chuẩn bị thẻ dị ứng, báo cáo phản ứng có hại của thuốc'),
+    GA('fam', 'phone', 'Báo cáo', 'any', 'gt', 3, null, 'Giải thích cho người bệnh và người nhà, dặn các dấu hiệu phải báo ngay'),
+    GGO('Bàn giao: theo dõi ít nhất 24 giờ', [['stop', 'Chưa ngừng thuốc nghi ngờ'], ['antihist', 'Chưa dùng thuốc theo y lệnh'], ['reassess', 'Chưa đánh giá lại sau dùng thuốc']], 22, 'Triệu chứng chưa lui')],
+  talk: [GT_INTRO('Anh đang có phản ứng với thuốc truyền. Tôi đã khóa thuốc và sẽ theo dõi sát. Anh thấy khó thở, đau bụng hay choáng thì nói ngay.', 'Vâng, tôi ngứa lắm.'),
+    GT('t_alg', 3, 'Hỏi tiền sử dị ứng thuốc, thức ăn và các lần phản ứng trước', 'Trước đây anh đã bị dị ứng thuốc hay thức ăn nào chưa?', ['Tôi từng nổi mẩn sau khi uống một loại kháng sinh, không nhớ tên.', 'Có... một lần...', ''], 'Từng nổi mẩn sau uống kháng sinh không rõ tên: cần ghi vào hồ sơ và khai thác kỹ trước mọi thuốc mới.'),
+    GTB('t_false', 'Nói: “Nổi mẩn chút thôi, không sao đâu, truyền nốt là hết.”', 'Nổi mẩn chút thôi, không sao đâu, truyền nốt là hết.', ['Nhưng tôi thấy ngứa tăng lên...', '...', ''], 'Mày đay khi đang truyền thuốc là phản vệ độ I cho đến khi chứng minh ngược lại; không truyền tiếp.')],
+  points: ['Phản vệ độ I: chỉ có triệu chứng da, tổ chức dưới da và niêm mạc (mày đay, ngứa, phù mạch).', 'Ngừng ngay thuốc nghi ngờ, giữ đường truyền, để sẵn hộp thuốc cấp cứu phản vệ cạnh giường.', 'Thuốc: methylprednisolon hoặc diphenhydramin uống hoặc tiêm tùy tình trạng; chưa có chỉ định adrenalin khi còn ở độ I.', 'Theo dõi ít nhất 24 giờ vì có thể chuyển nặng; chuyển độ II là tiêm bắp adrenalin ngay.'],
+  source: 'Bộ Y tế. Thông tư 51/2017/TT-BYT hướng dẫn phòng, chẩn đoán và xử trí phản vệ, Phụ lục II và III.' });
+NURX.ana1 = { by: 6, rec: 'Tôi nghĩ người bệnh phản vệ độ I do thuốc đang truyền. Tôi đã ngừng thuốc và giữ ven. Đề nghị bác sĩ đến khám và cho y lệnh.',
+  prio: ['Nguy cơ phản vệ chuyển nặng: ngừng thuốc, theo dõi sát hô hấp và tuần hoàn, sẵn sàng adrenalin', 'Độ I có thể chuyển độ II, III trong vài phút.', 'Ngứa, khó chịu ngoài da: bôi thuốc chống ngứa là đủ', 'Ngứa là triệu chứng, mối nguy là chuyển độ.', 'Nhiễm khuẩn chưa được điều trị: truyền nốt kháng sinh', 'Không dùng lại thuốc nghi gây phản vệ; bác sĩ sẽ đổi thuốc.', [1, 0, 2]],
+  safe: { on: 'box', q: ['Người bệnh mới chỉ có mày đay. Khi nào bạn tiêm bắp adrenalin?', 'Ngay khi xuất hiện thêm triệu chứng ở cơ quan khác: khó thở, khàn tiếng, đau bụng, nôn, mạch nhanh, tụt huyết áp', 'Từ độ II trở lên phải tiêm bắp adrenalin ngay, không chờ tụt huyết áp.', 'Chỉ khi huyết áp tâm thu dưới 90 mmHg', 'Chờ tụt huyết áp là đã muộn: độ II đã có chỉ định adrenalin.', 'Tiêm luôn bây giờ cho chắc, dù chỉ có mày đay', 'Độ I xử trí bằng kháng histamin hoặc corticoid và theo dõi sát.', [2, 0, 1]] } };
+
+/* ---- Phản vệ độ II ---- */
+GSC('ana2', { s0: 38, rate: 3, iv: true, temp: 37, gcs: [15, 13, 8], ok: { sbp: 135, dbp: 82, hr: 84, rr: 18, spo2: 98 }, crit: { sbp: 68, dbp: 38, hr: 142, rr: 36, spo2: 80 }, floor: function () { return S.done.adr != null ? 0 : 30; } }, {
+  level: 1, name: 'Phản vệ độ II (nặng) sau tiêm thuốc', place: 'buồng bệnh', scale: 3, deleg: 12, hide: ['us', 'blood'], blurb: 'Mày đay, khó thở, khàn tiếng, đau bụng nhưng huyết áp chưa tụt. Adrenalin tiêm bắp ngay.',
+  cat: { cm: 'Nhận biết và phân độ', hs: 'Xử trí' },
+  sbar: ['Nữ 29 tuổi, 50 kg, vừa tiêm tĩnh mạch thuốc giảm đau chống viêm được 5 phút.', 'Tiền sử viêm mũi dị ứng. Có một đường truyền ngoại vi.', 'Mày đay toàn thân, phù môi và mi mắt, khàn tiếng, khó thở, đau quặn bụng, buồn nôn. Mạch 106, huyết áp 110/65 mmHg, thở 25 lần/phút, SpO2 91%.', 'Phản vệ ở nhiều cơ quan, huyết áp chưa tụt. Bạn xử trí tại chỗ và bàn giao theo dõi.'],
+  handover: 'Người bệnh gọi điều dưỡng ngay sau tiêm', first: 'Tôi khó thở... đau bụng quá...', hint: 'Người bệnh khó thở, đau bụng sau tiêm thuốc. Hãy đến giường bệnh.',
+  winTxt: 'Phản vệ độ II được xử trí kịp, không chuyển sốc', win: 'Hết khó thở, mày đay lui, đã bàn giao theo dõi 24 giờ', lose: 'Phản vệ chuyển sốc và ngừng tuần hoàn do chậm tiêm adrenalin',
+  actions: [
+    GA('stop', 'bed', 'Xử trí tại chỗ', 'dd', 'hs', 6, 1, 'Ngừng ngay thuốc nghi ngờ, giữ lại đường truyền tĩnh mạch', [-2, -0.5], { key: true }),
+    GA('exam', 'bed', 'Nhận định', 'any', 'cm', 5, 3, 'Nhận định bốn cơ quan: da và niêm mạc, hô hấp, tuần hoàn, tiêu hóa', GR('Nhận định và phân độ', function (v) { return '<p>' + (v.k > 0.3 ? 'Mày đay toàn thân, phù mạch xuất hiện nhanh, khàn tiếng, khó thở nhanh nông, đau quặn bụng, buồn nôn. Triệu chứng ở từ hai cơ quan trở lên, huyết áp chưa tụt: phản vệ độ II.' : 'Hết khàn tiếng, thở dễ, mày đay nhạt dần, bụng hết đau.') + '</p><p>' + vsTxt(v) + '.</p>'; })),
+    GA('help', 'bed', 'Xử trí tại chỗ', 'dd', 'hs', 3, 2, 'Gọi hỗ trợ, lấy hộp thuốc cấp cứu phản vệ'),
+    GA('pos', 'bed', 'Xử trí tại chỗ', 'dd', 'hs', 3, 4, 'Cho nằm tại chỗ, nghiêng trái nếu nôn', [-2, 0]),
+    GA('o2', 'bed', 'Xử trí tại chỗ', 'dd', 'hs', 4, 4, 'Thở oxy qua mặt nạ', function () { S.o2 = true; S.sev -= 2; }),
+    GA('adr', 'cart', 'Adrenalin', 'dd', 'hs', 12, 3, 'Adrenalin 1 mg/ml: tiêm bắp 1/2 ống (0,5 ml) mặt trước bên đùi', [-16, -3.6], { key: true, why: 'Từ độ II trở lên: tiêm bắp adrenalin ngay. Người lớn 0,5 đến 1 ống, nhắc lại sau 3 đến 5 phút nếu chưa cải thiện.' }),
+    GA('adr2', 'cart', 'Adrenalin', 'dd', 'hs', 4, null, 'Nhắc lại adrenalin tiêm bắp nếu sau 3 đến 5 phút chưa cải thiện', [-8, -0.8], { need: function () { return S.done.adr == null ? 'Chưa tiêm mũi đầu' : (S.t - S.done.adr < 180 ? 'Chưa đủ 3 phút từ mũi trước, còn ' + mmss(180 - (S.t - S.done.adr)) : (S.sev < 15 ? 'Người bệnh đã cải thiện, không cần nhắc lại' : null)); } }),
+    GB('delay', 'bed', 'Xử trí tại chỗ', 'dd', 6, 'hs', 'Theo dõi thêm 15 phút, khi nào tụt huyết áp mới tiêm adrenalin', 'Độ II đã có chỉ định adrenalin tiêm bắp ngay. Chờ tụt huyết áp là để người bệnh chuyển sốc.', 14),
+    GMON(4), gChart('Ghi phiếu theo dõi: mạch, huyết áp, nhịp thở, SpO2, giờ tiêm adrenalin', 180),
+    GB('onlyah', 'cart', 'Thuốc', 'bs', 8, 'at', 'Chỉ tiêm diphenhydramin, chưa cần adrenalin vì huyết áp chưa tụt', 'Kháng histamin và corticoid không thay được adrenalin. Phản vệ độ II phải tiêm bắp adrenalin ngay dù huyết áp chưa tụt.', 12),
+    GA('methyl', 'cart', 'Thuốc', 'bs', 'hs', 4, 15, 'Methylprednisolon và diphenhydramin theo y lệnh, sau adrenalin', [-3, -0.5], { need: function () { return S.done.adr != null ? null : 'Adrenalin phải được tiêm trước'; } }),
+    GA('salb', 'cart', 'Thuốc', 'bs', 'hs', 3, null, 'Khí dung salbutamol khi còn co thắt phế quản', [-3, 0], { need: function () { return S.done.adr != null ? null : 'Adrenalin phải được tiêm trước'; } }),
+    GA('reassess', 'bed', 'Nhận định', 'dd', 'cm', 5, null, 'Đánh giá lại sau tiêm adrenalin: hô hấp, mạch, huyết áp, ban da, bụng', GR('Đánh giá lại', function (v) { return '<p>' + (v.k > 0.25 ? 'Còn khó thở, khàn tiếng: cân nhắc nhắc lại adrenalin.' : 'Thở dễ, hết khàn tiếng, mày đay nhạt, bụng hết đau.') + ' ' + vsTxt(v) + '.</p>'; }), { need: function () { return S.done.adr != null ? null : 'Chưa tiêm adrenalin'; }, key: true }),
+    GA('card', 'phone', 'Báo cáo', 'any', 'at', 3, null, 'Ghi thuốc nghi ngờ vào hồ sơ, chuẩn bị thẻ dị ứng, báo cáo phản ứng có hại của thuốc'),
+    GA('fam', 'phone', 'Báo cáo', 'any', 'gt', 3, null, 'Báo người nhà, giải thích diễn biến'),
+    GGO('Bàn giao: theo dõi liên tục ít nhất 24 giờ', [['adr', 'Chưa tiêm adrenalin'], ['reassess', 'Chưa đánh giá lại sau tiêm adrenalin']], 22, 'Triệu chứng chưa lui đủ')],
+  talk: [GT_INTRO('Chị đang bị phản ứng với thuốc vừa tiêm. Tôi tiêm thuốc cấp cứu vào đùi ngay bây giờ. Chị nằm yên, thở đều.', 'Vâng... nhanh lên giúp tôi...'),
+    GT('t_alg', 3, 'Hỏi tiền sử dị ứng thuốc, thức ăn', 'Trước đây chị đã dị ứng thuốc hay thức ăn gì chưa?', ['Tôi bị viêm mũi dị ứng, chưa dị ứng thuốc bao giờ.', 'Chưa...', ''], 'Cơ địa dị ứng (viêm mũi dị ứng). Thuốc nghi ngờ: thuốc giảm đau chống viêm vừa tiêm.'),
+    GT('t_after', 3, 'Khi đã ổn: dặn báo ngay nếu khó thở, ngứa, đau bụng, choáng trở lại', 'Triệu chứng có thể trở lại trong những giờ tới. Chị thấy khó thở, ngứa, đau bụng hay choáng là bấm chuông ngay.', ['Vâng, tôi nhớ rồi.', 'Vâng...', '']),
+    GTB('t_false', 'Nói: “Huyết áp chị vẫn tốt, chắc chỉ dị ứng nhẹ thôi.”', 'Huyết áp chị vẫn tốt, chắc chỉ dị ứng nhẹ thôi.', ['Nhưng tôi khó thở thật mà...', '...', ''], 'Triệu chứng ở từ hai cơ quan trở lên là phản vệ độ II dù huyết áp chưa tụt.')],
+  points: ['Phản vệ độ II: có từ hai biểu hiện ở nhiều cơ quan (da, hô hấp, tiêu hóa, tuần hoàn); huyết áp chưa tụt hoặc tăng, mạch nhanh.', 'Adrenalin tiêm bắp ngay từ độ II: người lớn 0,5 đến 1 ống 1 mg/ml, nhắc lại sau 3 đến 5 phút nếu chưa cải thiện.', 'Corticoid và kháng histamin là thuốc bổ sung, dùng sau adrenalin, không thay được adrenalin.', 'Độ II có thể chuyển nhanh sang độ III, IV: theo dõi mạch, huyết áp 3 đến 5 phút một lần, theo dõi ít nhất 24 giờ.'],
+  source: 'Bộ Y tế. Thông tư 51/2017/TT-BYT hướng dẫn phòng, chẩn đoán và xử trí phản vệ, Phụ lục II và III.' });
+NURX.ana2 = { by: 4, rec: 'Tôi nghĩ người bệnh phản vệ độ II. Tôi đã ngừng thuốc và tiêm bắp adrenalin theo phác đồ. Đề nghị bác sĩ đến ngay.',
+  prio: ['Nguy cơ suy hô hấp và sốc do phản vệ: adrenalin tiêm bắp ngay, oxy, theo dõi sát', 'Độ II có thể chuyển sốc trong vài phút.', 'Đau bụng, buồn nôn: đề nghị thuốc giảm co thắt', 'Đau bụng ở đây là triệu chứng phản vệ, hết khi phản vệ được khống chế.', 'Ngứa, mày đay: dùng kháng histamin trước', 'Kháng histamin không thay được adrenalin.', [2, 0, 1]],
+  safe: { on: 'adr', q: ['Bạn tiêm adrenalin cho người bệnh này thế nào?', 'Tiêm bắp mặt trước bên đùi, 0,5 ml dung dịch 1 mg/ml, ghi giờ tiêm, nhắc lại sau 3 đến 5 phút nếu chưa cải thiện', 'Tiêm bắp đùi hấp thu nhanh và an toàn nhất trong xử trí ban đầu.', 'Tiêm tĩnh mạch nhanh nguyên ống 1 mg', 'Tiêm tĩnh mạch nguyên ống có thể gây loạn nhịp, tăng huyết áp nguy hiểm.', 'Tiêm dưới da ở cánh tay', 'Tiêm dưới da hấp thu chậm và không ổn định khi phản vệ.', [1, 0, 2]] } };
+
+/* ---- Đợt cấp COPD ---- */
+GSC('copd', { s0: 42, rate: 2.2, iv: false, temp: 37.6, gcs: [15, 13, 8], ok: { sbp: 128, dbp: 78, hr: 92, rr: 20, spo2: 91 }, crit: { sbp: 92, dbp: 55, hr: 140, rr: 38, spo2: 73 }, floor: function () { return S.done.neb != null ? 0 : 28; } }, {
+  level: 1, name: 'Suy hô hấp ở người bệnh COPD', place: 'buồng bệnh', scale: 4, deleg: 20, hide: ['us', 'blood'], blurb: 'Đợt cấp bệnh phổi tắc nghẽn mạn tính. Oxy có kiểm soát đích 88 đến 92%, khí dung, theo dõi ứ CO2.',
+  cat: { cm: 'Nhận định', hs: 'Xử trí' },
+  sbar: ['Nam 67 tuổi, bệnh phổi tắc nghẽn mạn tính 8 năm, hút thuốc lá lâu năm, vào viện vì khó thở tăng 3 ngày.', 'Ho khạc đờm vàng tăng. Ở nhà dùng thuốc xịt không đều. Chưa có đường truyền.', 'Ngồi thở, co kéo cơ hô hấp phụ, môi tím nhẹ. Mạch 112, huyết áp 113/68 mmHg, thở 28 lần/phút, SpO2 83% khí trời.', 'Đợt cấp COPD có suy hô hấp. Bạn tiếp nhận và xử trí.'],
+  handover: 'Chuyển lên từ phòng khám', first: 'Tôi... thở không được...', hint: 'Người bệnh COPD khó thở tăng. Hãy đến giường bệnh.',
+  winTxt: 'Suy hô hấp cải thiện, không ứ CO2 nặng thêm', win: 'Người bệnh dễ thở hơn, SpO2 trong đích 88 đến 92%, đã bàn giao', lose: 'Người bệnh hôn mê do ứ CO2 và ngừng thở',
+  actions: [
+    GA('exam', 'bed', 'Nhận định', 'any', 'cm', 5, 3, 'Nhận định hô hấp: kiểu thở, co kéo, màu da môi, ran phổi, khả năng nói, tri giác', GR('Nhận định', function (v) { return '<p>' + (v.k > 0.4 ? 'Ngồi thở, nói câu ngắn, co kéo cơ hô hấp phụ, môi tím nhẹ. Ran rít, ran ngáy hai phổi. Tỉnh.' : 'Nói được cả câu, bớt co kéo, môi hồng hơn.') + '</p><p>' + vsTxt(v) + '.</p>'; })),
+    GA('pos', 'bed', 'Chăm sóc', 'dd', 'hs', 3, 3, 'Cho ngồi đầu cao, tựa ra trước, hướng dẫn thở chúm môi', [-2, 0]),
+    GA('o2', 'bed', 'Chăm sóc', 'dd', 'hs', 6, 4, 'Thở oxy có kiểm soát: gọng kính 1 đến 2 lít/phút hoặc mặt nạ Venturi 24 đến 28%', function () { S.o2 = true; S.sev -= 3; }, { key: true }),
+    GB('o2high', 'bed', 'Chăm sóc', 'dd', 6, 'at', 'Thở oxy mặt nạ có túi 15 lít/phút để đưa SpO2 lên 100%', 'Ở người bệnh COPD, oxy liều cao làm tăng ứ CO2, gây lơ mơ và ngừng thở. Đích SpO2 là 88 đến 92%.', 10),
+    GA('co2', 'bed', 'Nhận định', 'dd', 'cm', 4, null, 'Theo dõi dấu hiệu ứ CO2: lơ mơ, đau đầu, vã mồ hôi, run vẫy tay, thở chậm dần'),
+    GA('sput', 'bed', 'Chăm sóc', 'dd', 'hs', 3, null, 'Hỗ trợ ho khạc đờm, quan sát số lượng và màu sắc đờm', [-1, 0]),
+    GA('iv', 'bed', 'Kỹ thuật', 'dd', 'hs', 3, null, 'Đặt đường truyền tĩnh mạch ngoại vi', function () { S.iv = true; }),
+    GMON(4), gChart('Ghi phiếu theo dõi: nhịp thở, SpO2, tri giác, lưu lượng oxy', 240),
+    GA('neb', 'cart', 'Thuốc', 'bs', 'hs', 10, 8, 'Salbutamol kèm ipratropium khí dung theo y lệnh', [-14, -2.6], { key: true }),
+    GA('steroid', 'cart', 'Thuốc', 'bs', 'hs', 5, 20, 'Corticoid toàn thân theo y lệnh (prednisolon 40 mg uống hoặc tương đương)', [0, -0.6]),
+    GB('o2up', 'cart', 'Thuốc', 'bs', 7, 'at', 'Tăng oxy lên 10 lít/phút qua mặt nạ vì SpO2 mới 90%', 'SpO2 90% đã nằm trong đích 88 đến 92% của người bệnh COPD. Tăng oxy làm ứ CO2 nặng thêm.', 12),
+    GA('abg', 'mon', 'Cận lâm sàng', 'bs', 'cm', 4, 15, 'Lấy máu làm khí máu động mạch', GR('Khí máu động mạch', '<p>pH 7,31. PaCO2 62 mmHg. PaO2 54 mmHg. HCO3 30 mmol/l.</p><p>Toan hô hấp, tăng CO2: báo bác sĩ ngay, chuẩn bị thở máy không xâm nhập.</p>')),
+    GA('niv', 'bed', 'Kỹ thuật', 'bs', 'hs', 5, null, 'Hỗ trợ thở máy không xâm nhập: chọn mặt nạ vừa, giải thích, theo dõi rò khí và sự hợp tác', [-8, -1], { need: function () { return S.done.abg != null ? null : 'Chưa có kết quả khí máu'; } }),
+    GA('reassess', 'bed', 'Nhận định', 'dd', 'cm', 5, null, 'Đánh giá lại sau khí dung: nhịp thở, SpO2, tri giác, ran phổi', GR('Đánh giá lại', function (v) { return '<p>' + (v.k > 0.35 ? 'Còn co kéo, nói câu ngắn.' : 'Bớt co kéo, nói được cả câu, tỉnh táo.') + ' ' + vsTxt(v) + '.</p>'; }), { need: function () { return S.done.neb != null ? null : 'Chưa khí dung'; }, key: true }),
+    GA('fam', 'phone', 'Báo cáo', 'any', 'gt', 3, null, 'Giải thích cho người nhà, hỏi thuốc đang dùng và oxy tại nhà'),
+    GGO('Bàn giao: tiếp tục oxy có kiểm soát và khí dung theo y lệnh', [['neb', 'Chưa khí dung thuốc giãn phế quản'], ['reassess', 'Chưa đánh giá lại sau khí dung']], 28, 'Người bệnh chưa đáp ứng đủ')],
+  talk: [GT_INTRO('Bác ơi, tôi là điều dưỡng. Tôi cho bác thở oxy và khí dung ngay. Bác ngồi tựa ra trước, thở chậm, chúm môi khi thở ra.', '(Gật đầu.)'),
+    GT('t_home', 3, 'Hỏi thuốc đang dùng, oxy tại nhà và việc hút thuốc', 'Ở nhà bác dùng thuốc xịt thế nào, có thở oxy không, còn hút thuốc không?', ['Tôi xịt lúc nhớ lúc quên... vẫn còn hút vài điếu.', '(Lắc đầu.)', ''], 'Dùng thuốc không đều, còn hút thuốc lá: cần tư vấn lại khi qua đợt cấp.'),
+    GTB('t_false', 'Nói: “Bác cứ thở oxy thật nhiều vào cho đỡ mệt.”', 'Bác cứ thở oxy thật nhiều vào cho đỡ mệt.', ['Vậy... tăng lên giúp tôi...', '...', ''], 'Oxy liều cao nguy hiểm với người bệnh COPD: giải thích vì sao phải giữ lưu lượng thấp.')],
+  points: ['Oxy có kiểm soát, chỉnh lưu lượng để SpO2 đạt 88 đến 92%; không đưa lên 100%.', 'Thuốc giãn phế quản tác dụng ngắn khí dung (salbutamol, có thể kèm ipratropium); corticoid toàn thân tương đương prednisolon 40 mg mỗi ngày trong 5 ngày.', 'Theo dõi dấu hiệu ứ CO2 và khí máu; toan hô hấp là chỉ định cân nhắc thở máy không xâm nhập.', 'Tư thế ngồi tựa ra trước, thở chúm môi, hỗ trợ khạc đờm.'],
+  source: 'Global Initiative for Chronic Obstructive Lung Disease. Global Strategy for Prevention, Diagnosis and Management of COPD, báo cáo 2026 (đối chiếu qua MSD Manual và BMJ Best Practice).' });
+NURX.copd = { by: 5, rec: 'Tôi nghĩ người bệnh đợt cấp COPD có suy hô hấp. Tôi đang cho thở oxy lưu lượng thấp. Đề nghị bác sĩ đến ngay và cho y lệnh khí dung.',
+  prio: ['Trao đổi khí suy giảm, nguy cơ ứ CO2: oxy có kiểm soát, khí dung sớm, theo dõi tri giác', 'Thiếu oxy và ứ CO2 là mối nguy trước mắt.', 'Thiếu oxy nặng: cho oxy liều cao nhất có thể', 'Oxy liều cao làm ứ CO2 nặng thêm ở người bệnh COPD.', 'Thiếu kiến thức về bỏ thuốc lá: tư vấn ngay bây giờ', 'Tư vấn là việc cần làm khi đã qua đợt cấp.', [1, 0, 2]],
+  safe: { on: 'o2', q: ['Bạn chỉnh oxy cho người bệnh COPD này theo đích nào?', 'SpO2 88 đến 92%, bắt đầu lưu lượng thấp và chỉnh theo máy đo', 'Đủ để chống thiếu oxy mà ít làm tăng CO2.', 'SpO2 98 đến 100% cho an toàn', 'Đưa SpO2 lên cao làm tăng ứ CO2, có thể gây hôn mê.', 'Không cho oxy vì sợ ứ CO2', 'SpO2 83% là thiếu oxy nguy hiểm: vẫn phải cho oxy, nhưng có kiểm soát.', [2, 0, 1]] } };
+
+/* ---- Tăng huyết áp cấp cứu ở người bệnh tim mạch ---- */
+GSC('htn', { s0: 45, rate: 2.2, iv: false, temp: 37, gcs: [15, 14, 9], ok: { sbp: 160, dbp: 92, hr: 84, rr: 18, spo2: 96 }, crit: { sbp: 250, dbp: 140, hr: 128, rr: 34, spo2: 80 }, floor: function () { return S.done.nitro != null ? 0 : 30; } }, {
+  level: 1, name: 'Tăng huyết áp cấp cứu ở người bệnh tim mạch', place: 'buồng bệnh', scale: 4, deleg: 20, hide: ['us', 'blood'], blurb: 'Suy tim, bệnh mạch vành, bỏ thuốc; huyết áp 200/114, khó thở. Tìm tổn thương cơ quan đích, hạ áp có kiểm soát.',
+  cat: { cm: 'Nhận định', hs: 'Xử trí' },
+  sbar: ['Nam 68 tuổi, tăng huyết áp 15 năm, suy tim, bệnh mạch vành đã đặt stent, tự bỏ thuốc 4 ngày.', 'Đau đầu, khó thở tăng khi nằm từ đêm qua, tức ngực nhẹ. Chưa có đường truyền.', 'Huyết áp 200/114 mmHg, mạch 104, thở 25 lần/phút, SpO2 89%. Tỉnh, không yếu liệt.', 'Tăng huyết áp nặng nghi có tổn thương cơ quan đích. Bạn tiếp nhận và xử trí.'],
+  handover: 'Người nhà đưa vào', first: 'Tôi nhức đầu... nằm xuống là khó thở...', hint: 'Người bệnh tim mạch có huyết áp rất cao. Hãy đến giường bệnh.',
+  winTxt: 'Huyết áp hạ có kiểm soát, hết khó thở', win: 'Huyết áp giảm dần đúng đích, người bệnh dễ thở, đã bàn giao', lose: 'Người bệnh phù phổi cấp và ngừng tuần hoàn',
+  actions: [
+    GA('bp2', 'bed', 'Nhận định', 'dd', 'cm', 5, 3, 'Đo lại huyết áp đúng kỹ thuật ở cả hai tay, băng quấn đúng cỡ', GR('Huyết áp hai tay', function (v) { return '<p>Tay phải ' + vn(v.sbp) + '/' + vn(v.dbp) + ' mmHg, tay trái ' + vn(v.sbp - 4) + '/' + vn(v.dbp - 2) + ' mmHg. Chênh lệch hai tay dưới 10 mmHg.</p><p>Con số đã được xác nhận, không phải sai số do đo.</p>'; })),
+    GA('exam', 'bed', 'Nhận định', 'any', 'cm', 5, 4, 'Tìm dấu hiệu tổn thương cơ quan đích: đau ngực, khó thở, đau đầu, nhìn mờ, yếu liệt, lú lẫn', GR('Nhận định', function (v) { return '<p>' + (v.k > 0.35 ? 'Khó thở khi nằm, ran ẩm hai đáy phổi, tức ngực nhẹ, đau đầu. Không yếu liệt, không nhìn mờ, không lú lẫn.' : 'Hết khó thở khi nằm đầu cao, ran ẩm giảm, hết tức ngực.') + '</p><p>' + vsTxt(v) + '.</p><p>Huyết áp rất cao kèm dấu hiệu suy tim cấp: đây là tăng huyết áp cấp cứu, không phải tăng huyết áp đơn thuần.</p>'; })),
+    GA('pos', 'bed', 'Chăm sóc', 'dd', 'hs', 3, 4, 'Cho nghỉ tuyệt đối tại giường, đầu cao, giữ yên tĩnh', [-3, -0.3]),
+    GA('o2', 'bed', 'Chăm sóc', 'dd', 'hs', 4, 5, 'Thở oxy vì SpO2 dưới 90%', function () { S.o2 = true; S.sev -= 2; }),
+    GB('fluid', 'bed', 'Kỹ thuật', 'dd', 5, 'at', 'Truyền nhanh 500 ml NaCl 0,9% để giữ ven', 'Người bệnh suy tim đang có ran ẩm: truyền dịch nhanh gây phù phổi cấp. Giữ ven bằng khóa kim hoặc dịch chảy rất chậm.', 12),
+    GA('iv', 'bed', 'Kỹ thuật', 'dd', 'hs', 3, 6, 'Đặt đường truyền tĩnh mạch ngoại vi, khóa giữ ven', function () { S.iv = true; }),
+    GMON(4), GA('ecg', 'mon', 'Cận lâm sàng', 'dd', 'cm', 5, 10, 'Ghi điện tim 12 chuyển đạo', GR('Điện tim 12 chuyển đạo', '<p>Nhịp xoang nhanh, dày thất trái. Không có đoạn ST chênh lên.</p><p>Đưa bác sĩ đọc ngay.</p>')),
+    gChart('Ghi phiếu theo dõi: huyết áp, mạch, SpO2, tri giác, liều thuốc hạ áp', 240),
+    GA('nitro', 'cart', 'Thuốc', 'bs', 'hs', 10, 12, 'Nitroglycerin truyền tĩnh mạch qua bơm tiêm điện, chỉnh liều theo huyết áp', [-12, -3.4], { key: true, need: needIV }),
+    GA('furo', 'cart', 'Thuốc', 'bs', 'hs', 5, 18, 'Furosemid tiêm tĩnh mạch theo y lệnh', [-5, -0.6], { need: needIV }),
+    GB('nife', 'cart', 'Thuốc', 'bs', 8, 'at', 'Nifedipin 10 mg nhỏ dưới lưỡi', 'Nifedipin tác dụng nhanh nhỏ dưới lưỡi làm huyết áp tụt đột ngột, không kiểm soát được, có thể gây thiếu máu cơ tim và não. Tăng huyết áp cấp cứu dùng thuốc tĩnh mạch chỉnh liều được.', 10),
+    GA('titr', 'mon', 'Theo dõi', 'dd', 'at', 5, null, 'Đo huyết áp 5 đến 15 phút một lần khi đang truyền thuốc hạ áp, báo bác sĩ để chỉnh liều', GR('Đáp ứng với thuốc hạ áp', function (v) { return '<p>' + vsTxt(v) + '.</p><p>' + (v.sbp > 185 ? 'Huyết áp chưa giảm đủ: báo bác sĩ chỉnh liều.' : 'Huyết áp giảm dần, trong mức mục tiêu của giờ đầu. Không để giảm nhanh hơn.') + '</p>'; }), { need: function () { return S.done.nitro != null ? null : 'Chưa truyền thuốc hạ áp'; }, key: true }),
+    GA('io', 'bed', 'Theo dõi', 'dd', 'at', 3, null, 'Theo dõi nước tiểu và cân bằng dịch vào ra'),
+    GA('fam', 'phone', 'Báo cáo', 'any', 'gt', 3, null, 'Giải thích cho người nhà, hỏi các thuốc đang dùng và lý do bỏ thuốc'),
+    GGO('Bàn giao: chuyển đơn vị hồi sức tim mạch theo dõi tiếp', [['nitro', 'Chưa truyền thuốc hạ áp theo y lệnh'], ['titr', 'Chưa theo dõi đáp ứng với thuốc hạ áp']], 22, 'Huyết áp chưa giảm tới mức mục tiêu')],
+  talk: [GT_INTRO('Bác ơi, tôi là điều dưỡng. Huyết áp của bác đang rất cao. Bác nằm đầu cao, nghỉ yên, tôi theo dõi và báo bác sĩ ngay.', 'Vâng... tôi nhức đầu lắm.'),
+    GT('t_sym', 3, 'Hỏi triệu chứng báo động: đau ngực, khó thở, nhìn mờ, yếu tay chân, nói khó', 'Bác có đau ngực, khó thở, nhìn mờ, yếu tay chân hay nói khó không?', ['Tôi khó thở khi nằm, hơi tức ngực. Tay chân vẫn bình thường.', 'Khó thở...', ''], 'Khó thở khi nằm, tức ngực: gợi ý tổn thương tim. Không có dấu hiệu thần kinh khu trú.'),
+    GT('t_teach', 3, 'Khi đã ổn: trao đổi về việc dùng thuốc đều và tự đo huyết áp tại nhà', 'Thuốc huyết áp và thuốc tim phải uống đều hằng ngày, bác không tự ngừng. Ở nhà bác đo huyết áp và ghi lại nhé.', ['Tôi thấy khỏe nên tự bỏ... lần sau tôi không dám nữa.', 'Vâng...', '']),
+    GTB('t_false', 'Nói: “Huyết áp cao thế này nguy hiểm lắm, có thể đột quỵ bất cứ lúc nào đấy.”', 'Huyết áp cao thế này nguy hiểm lắm, có thể đột quỵ bất cứ lúc nào đấy.', ['Trời ơi... vậy tôi có sao không?', '...', ''], 'Dọa người bệnh làm họ lo sợ, huyết áp càng tăng. Cần trấn an và giữ yên tĩnh.')],
+  points: ['Huyết áp từ 180/120 mmHg trở lên kèm tổn thương cơ quan đích (suy tim cấp, đau ngực, dấu hiệu thần kinh) là tăng huyết áp cấp cứu.', 'Đo lại đúng kỹ thuật ở hai tay, tìm triệu chứng báo động, ghi điện tim 12 chuyển đạo, báo bác sĩ ngay.', 'Hạ áp bằng thuốc tĩnh mạch chỉnh liều được, giảm dần khoảng 20 đến 25% trong 1 đến 2 giờ đầu, không hạ đột ngột; không dùng nifedipin nhỏ dưới lưỡi.', 'Theo dõi huyết áp 5 đến 15 phút một lần khi truyền thuốc; không truyền dịch nhanh ở người bệnh suy tim.'],
+  source: 'MSD Manual Professional. Hypertensive Emergencies (dẫn ESC 2024 và AHA/ACC 2025); StatPearls. Hypertensive Emergency.' });
+NURX.htn = { by: 6, rec: 'Tôi nghĩ người bệnh tăng huyết áp cấp cứu có dấu hiệu suy tim cấp. Tôi đã cho nằm đầu cao, thở oxy. Đề nghị bác sĩ đến ngay.',
+  prio: ['Nguy cơ tổn thương cơ quan đích (tim, não, thận): nghỉ tuyệt đối, theo dõi sát, hạ áp có kiểm soát theo y lệnh', 'Huyết áp rất cao kèm khó thở là cấp cứu.', 'Đau đầu: cho thuốc giảm đau rồi theo dõi', 'Đau đầu là triệu chứng của huyết áp cao, không phải vấn đề gốc.', 'Không tuân thủ điều trị: tư vấn ngay bây giờ', 'Tư vấn là việc cần làm khi người bệnh đã ổn.', [2, 0, 1]],
+  safe: { on: 'nitro', q: ['Khi truyền thuốc hạ áp tĩnh mạch, bạn theo dõi theo nguyên tắc nào?', 'Đo huyết áp 5 đến 15 phút một lần; báo bác sĩ nếu giảm nhanh hơn mức mục tiêu hoặc người bệnh choáng, đau ngực', 'Hạ áp quá nhanh gây thiếu máu tim, não, thận.', 'Hạ càng nhanh về 120/80 mmHg càng tốt', 'Hạ đột ngột về bình thường gây thiếu máu cơ quan.', 'Đo huyết áp mỗi giờ là đủ', 'Thuốc tĩnh mạch tác dụng nhanh: phải đo dày để chỉnh liều kịp.', [1, 0, 2]] } };
+LEVELS[0].list = ['ana1', 'ana2', 'ana', 'hypo', 'tm', 'heat', 'copd', 'htn'];
+
 
 /* ============ 2i. NỘI DUNG ĐIỀU DƯỠNG: nhận định ưu tiên, báo cáo SBAR, y lệnh của bác sĩ, an toàn ============ */
 function Q3(id, cat, title, good, pg, whyG, bad1, why1, bad2, why2, order) {
@@ -2342,6 +2479,11 @@ function renderPanel() {
   $('pClose').style.visibility = 'visible';
   if (panelSt === 'file') {
     $('pTitle').textContent = 'Hồ sơ ca bệnh';
+    body.appendChild(el('div', 'grp', 'Tình trạng lúc nhận ca'));
+    var adm = el('div', 'res'); adm.appendChild(el('h4', null, C.name + ' · ' + C.handover));
+    ['Tình huống', 'Bối cảnh', 'Nhận định lúc vào', 'Yêu cầu'].forEach(function (t, i) { var pr = el('p'); pr.appendChild(el('b', null, t + ': ')); pr.appendChild(document.createTextNode(C.sbar[i])); adm.appendChild(pr); });
+    body.appendChild(adm);
+    body.appendChild(el('div', 'grp', 'Kết quả thăm khám và cận lâm sàng'));
     if (!S.results.length) body.appendChild(el('div', 'note', 'Chưa có kết quả thăm khám hay cận lâm sàng nào.'));
     S.results.slice().reverse().forEach(function (r) {
       var c = el('div', 'res'); c.innerHTML = '<h4></h4>' + r.html; c.firstChild.textContent = r.title + ' · ' + mmss(r.t); body.appendChild(c);
@@ -2406,7 +2548,7 @@ function updateHUD() {
   if (S.labsDue != null) st.push(['', 'Chờ kết quả xét nghiệm ' + mmss(S.labsDue - S.t)]);
   if (S.orAt != null) st.push(S.t < S.orAt ? ['', 'Phòng mổ sẵn sàng sau ' + mmss(S.orAt - S.t)] : ['g', 'Phòng mổ đã sẵn sàng']);
   if (S.mode === 'practice' && panelSt) st.push(['w', 'Thời gian đang dừng']);
-  var hh = $('hud').offsetHeight; $('status').style.top = (hh + 2) + 'px'; $('toasts').style.top = (hh + 46) + 'px';
+  var hh = $('hud').offsetHeight; $('status').style.top = (hh + 2) + 'px'; $('xpChip').style.top = (hh + 2) + 'px'; $('toasts').style.top = (hh + 46) + 'px';
   var key = st.map(function (x) { return x[1]; }).join('|');
   if (key !== updateHUD.k) {
     updateHUD.k = key; var box = $('status'); box.innerHTML = '';

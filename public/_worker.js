@@ -1,5 +1,5 @@
 // MEDSIM - máy chủ lớp học: tài khoản, hồ sơ nhân vật, điểm và bảng xếp hạng (Cloudflare Pages/Workers + D1)
-const SCENARIOS = ['ana', 'hypo', 'tm', 'heat', 'hyperk', 'arrest', 'sepsis', 'asthma', 'sz', 'acs', 'stroke', 'gib', 'dka', 'trauma', 'resp', 'tbi'];
+const SCENARIOS = ['ana1', 'ana2', 'copd', 'htn', 'ana', 'hypo', 'tm', 'heat', 'hyperk', 'arrest', 'sepsis', 'asthma', 'sz', 'acs', 'stroke', 'gib', 'dka', 'trauma', 'resp', 'tbi'];
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const clean = (s, max) => String(s == null ? '' : s).normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
