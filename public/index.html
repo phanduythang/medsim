@@ -2664,6 +2664,31 @@ var bedPivot = new THREE.Group(), bedG = new THREE.Group(); bedPivot.position.se
   ROOT = null;
 })();
 
+/* Năm giường phụ: hai dãy, mỗi dãy ba giường, người bệnh chính nằm giữa dãy trong */
+var XBEDS = [[-3.4, -2.8, 1, 0x9ec9e6, 0x2b1d16], [3.4, -2.8, 1, 0xf2c9a8, 0x8d8d8d], [-3.4, 4.75, -1, 0xc5e1a5, 0x1d1a1a], [0, 4.75, -1, 0xd7c4f0, 0x5a3323], [3.4, 4.75, -1, 0xffe0a3, 0x2b1d16]];
+(function extraBeds() {
+  var n0 = scene.children.length;
+  var steel = mat(0xb0bec5), white = mat(0xf5f7f7), dark = mat(0x263238), skin = mat(0xf0c3a0), board = mat(0xdfe7ea);
+  XBEDS.forEach(function (b) {
+    var x = b[0], zh = b[1], d = b[2], zc = zh + d * 1.25, sd = x > 0 ? -1 : 1;
+    box(1.2, 0.1, 2.4, steel, x, 0.48, zc); box(1.1, 0.16, 2.3, white, x, 0.61, zc);
+    [[-0.52, 0.2], [0.52, 0.2], [-0.52, 2.3], [0.52, 2.3]].forEach(function (q) { cyl(0.035, 0.035, 0.44, steel, x + q[0], 0.22, zh + d * q[1]); });
+    box(1.22, 0.62, 0.06, board, x, 0.82, zh + d * 0.03); box(1.22, d > 0 ? 0.36 : 0.16, 0.05, board, x, d > 0 ? 0.7 : 0.6, zh + d * 2.47);
+    box(0.62, 0.09, 0.4, white, x, 0.74, zh + d * 0.38);
+    sph(0.15, skin, x, 0.86, zh + d * 0.42); var hair = sph(0.156, mat(b[4]), x, 0.875, zh + d * 0.37); hair.scale.set(1, 0.9, 0.9);
+    var bl = box(0.7, 0.2, 1.55, mat(b[3]), x, 0.76, zh + d * 1.4); bl.geometry = new THREE.BoxGeometry(0.7, 0.2, 1.55, 2, 2, 2);
+    box(0.5, 0.5, 0.4, white, x + sd * 0.95, 0.25, zh + d * 0.35); box(0.54, 0.03, 0.44, steel, x + sd * 0.95, 0.51, zh + d * 0.35);
+    if (d > 0) {
+      cyl(0.016, 0.016, 1.85, steel, x - sd * 0.82, 0.93, zh + 0.3); cyl(0.14, 0.16, 0.04, steel, x - sd * 0.82, 0.02, zh + 0.3); box(0.13, 0.2, 0.05, mat(0xcfe8f5, { transparent: true, opacity: 0.8 }), x - sd * 0.82, 1.7, zh + 0.3);
+      box(0.44, 0.3, 0.07, dark, x + sd * 0.95, 1.5, zh - 0.25); cyl(0.02, 0.02, 0.9, steel, x + sd * 0.95, 0.97, zh - 0.25);
+      add(new THREE.PlaneGeometry(0.38, 0.24), new THREE.MeshBasicMaterial({ color: 0x0c3b33 }), x + sd * 0.95, 1.5, zh - 0.21, null, true);
+      add(new THREE.PlaneGeometry(0.3, 0.02), new THREE.MeshBasicMaterial({ color: 0x5dffa0 }), x + sd * 0.95, 1.56, zh - 0.205, null, true);
+      add(new THREE.PlaneGeometry(0.3, 0.02), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }), x + sd * 0.95, 1.46, zh - 0.205, null, true);
+    }
+  });
+  for (var i = n0; i < scene.children.length; i++) scene.children[i].castShadow = false;
+})();
+
 /* Thiết bị */
 var monCanvas = document.createElement('canvas'); monCanvas.width = 320; monCanvas.height = 200;
 var monTex = new THREE.CanvasTexture(monCanvas); monTex.encoding = THREE.sRGBEncoding;
@@ -2743,7 +2768,10 @@ LOOK.ddm = { top: 0x2f9db3, trim: 0x23869b, pants: 0x2f9db3, shoe: 0xf7f8f9, hai
 var WALK_LOOK = [{ coat: true, shirt: 0xf3c6d3, top: 0xffffff, pants: 0x3a3f4a, shoe: 0x2a2623, hair: 0x2b1d16, style: 'pony', eye: 0x4a2f1b, lash: true, lip: 0xc9605f, brow: -0.12 },
   { top: 0x5c7fd6, trim: 0x4566b8, pants: 0x5c7fd6, shoe: 0xf7f8f9, hair: 0x1d1a1a, eye: 0x4a2f1b, brow: -0.1 },
   { top: 0x6aa84f, trim: 0x4f8a38, pants: 0x6aa84f, shoe: 0xf7f8f9, hair: 0x3b2a20, style: 'pony', eye: 0x5b3a21, lash: true, lip: 0xc9605f, brow: -0.14 }];
-var WALK_PT = [[8.9, -3.2], [8.9, 0.4], [8.9, 3.4], [7.9, 3.45], [5.2, 3.6], [2.6, 3.9], [-2.6, 3.9], [-5.4, 3.5], [-5.6, -1.6], [5.4, -1.8], [3.6, 1.2], [-3.6, 1.4]].filter(function (q) { return true; });
+var WALK_PT = [{ p: [8.9, -3.2] }, { p: [8.9, 0.4] }, { p: [8.9, 3.4] }, { p: [5.6, 3.4] }, { p: [5.7, 2.1] },
+  { p: [-4.7, -1.4], f: [-3.4, -1.4] }, { p: [4.75, -1.3], f: [3.4, -1.3] }, { p: [-2.1, -0.9], f: [-3.4, -1.2] }, { p: [2.1, -1.2], f: [3.4, -1.4] },
+  { p: [-4.7, 3.0], f: [-3.4, 3.0] }, { p: [-2.1, 3.0], f: [-3.4, 3.1] }, { p: [1.35, 3.0], f: [0, 3.1] }, { p: [2.1, 3.1], f: [3.4, 3.1] }, { p: [4.75, 2.9], f: [3.4, 3.0] }];
+WALK_LOOK.push({ top: 0xe58fb0, trim: 0xc76a90, pants: 0xe58fb0, shoe: 0xf7f8f9, hair: 0x1d1a1a, style: 'pony', eye: 0x4a2f1b, lash: true, lip: 0xc9605f, brow: -0.14 });
 var walkers = [];
 function auraRing(colorHex) {
   var g = new THREE.Group();
@@ -2758,11 +2786,15 @@ function walkersUpdate(now, dt) {
     if (w.path.length) {
       var tx = w.path[0][0] - p.x, tz = w.path[0][1] - p.z, d = Math.hypot(tx, tz);
       if (d < 0.1) w.path.shift(); else { var sp = Math.min(d, w.sp * dt); p.x += tx / d * sp; p.z += tz / d * sp; w.c.yaw = Math.atan2(tx, tz); moving = true; }
-      if (!w.path.length) w.wait = now + 2500 + Math.random() * 6000;
-    } else if (now > w.wait) { var q = WALK_PT[Math.floor(Math.random() * WALK_PT.length)]; w.path = findPath(p.x, p.z, q[0], q[1]); if (!w.path.length) w.wait = now + 1000; }
+      if (!w.path.length) { if (w.tg && w.tg.f) { w.c.yaw = Math.atan2(w.tg.f[0] - p.x, w.tg.f[1] - p.z); w.workTill = now + 3500 + Math.random() * 5000; w.wait = w.workTill + 400; } else { w.workTill = 0; w.wait = now + 1500 + Math.random() * 4000; } }
+    } else if (now > w.wait) {
+      var q = WALK_PT[Math.floor(Math.random() * WALK_PT.length)];
+      if (walkers.some(function (o) { return o !== w && o.tg === q; })) { w.wait = now + 600; return; }
+      w.tg = q; w.path = findPath(p.x, p.z, q.p[0], q.p[1]); if (!w.path.length) w.wait = now + 1000;
+    }
     var dy = w.c.yaw - w.c.g.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
     w.c.g.rotation.y += dy * Math.min(1, dt * 8); w.c.lookY = 0;
-    animChar(w.c, now, dt, moving, null);
+    animChar(w.c, now, dt, moving, !moving && now < (w.workTill || 0) ? 'work' : null);
   });
 }
 LOOK.dd2 = { top: 0x6f8fd8, trim: 0x4f6fb8, pants: 0x6f8fd8, shoe: 0xf7f8f9, hair: 0x1d1a1a, eye: 0x4a2f1b, lash: true, lip: 0xc9605f, style: 'pony' };
@@ -2772,9 +2804,9 @@ function spawnPeople(role) {
   player = human(role === 'dd' ? playerLook() : LOOK[role]); npc = human(LOOK[role === 'bs' ? 'dd' : 'bs']);
   player.aura = auraRing(AURA[PF.aura][0]); player.g.add(player.aura);
   walkers.forEach(function (w) { scene.remove(w.c.g); }); walkers = [];
-  [[8.9, -2.4], [-5.2, 3.5], [8.9, 2.2]].forEach(function (q, i) { var c = human(WALK_LOOK[i]); c.g.position.set(q[0], 0, q[1]); walkers.push({ c: c, path: [], wait: performance.now() + 800 + i * 1700, sp: 1.25 + i * 0.2 }); });
+  [[8.9, -2.4], [-5.4, 0.2], [8.9, 2.2], [5.8, 2.3]].forEach(function (q, i) { var c = human(WALK_LOOK[i]); c.g.traverse(function (o) { o.castShadow = false; }); c.g.position.set(q[0], 0, q[1]); walkers.push({ c: c, path: [], wait: performance.now() + 500 + i * 1300, sp: 1.3 + (i % 3) * 0.2 }); });
   $('nmMe').textContent = PF.name || 'Bạn';
-  player.g.position.set(0, 0, 3); player.g.rotation.y = Math.PI;
+  player.g.position.set(0, 0, 1.0); player.g.rotation.y = Math.PI;
   npc.g.position.set(-1.15, 0, -0.95); npc.g.rotation.y = Math.PI / 2; npc.yaw = Math.PI / 2; player.yaw = Math.PI;
 }
 function syncVisuals() {
@@ -2820,14 +2852,14 @@ function startTransfer() {
   toast('good', 'Chuyển người bệnh lên phòng mổ', 'Kíp trực đẩy giường qua hành lang.');
   cut = { t: 0 };
 }
-var CUT_PATH = [[0, -1.55, 0], [0, 3.45, 1.3], [8.9, 3.45, 3.6], [8.9, -3.4, 5.4]];   // x, z, thời điểm (giây)
+var CUT_PATH = [[0, -1.55, 0], [0, 1.0, 0.9], [4.9, 1.0, 2.4], [4.9, 3.45, 3.2], [8.9, 3.45, 4.5], [8.9, -3.4, 6.3]];   // x, z, thời điểm (giây)
 function cutUpdate(dt, now) {
   cut.t += dt;
   var i = 0; while (i < CUT_PATH.length - 2 && cut.t > CUT_PATH[i + 1][2]) i++;
   var a = CUT_PATH[i], b = CUT_PATH[i + 1], k = clamp((cut.t - a[2]) / (b[2] - a[2]), 0, 1);
   var x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k;
   bedPivot.position.set(x, 0, z);
-  var want = i === 1 ? Math.PI / 2 : 0, dr = want - bedPivot.rotation.y; bedPivot.rotation.y += dr * Math.min(1, dt * 5);
+  var want = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? Math.PI / 2 : 0, dr = want - bedPivot.rotation.y; bedPivot.rotation.y += dr * Math.min(1, dt * 5);
   var dirx = b[0] - a[0], dirz = b[1] - a[1], dl = Math.hypot(dirx, dirz) || 1; dirx /= dl; dirz /= dl;
   [[player, -1.75, 0.35], [npc, -1.75, -0.35]].forEach(function (q) {
     var c = q[0], tx = x + dirx * q[1] - dirz * q[2], tz = z + dirz * q[1] + dirx * q[2];
@@ -2836,14 +2868,14 @@ function cutUpdate(dt, now) {
     c.g.rotation.y += dy * Math.min(1, dt * 8); c.lookY = 0;
     animChar(c, now, dt, true, null); c.armL.sh.rotation.x = c.armR.sh.rotation.x = -1.0; c.armL.el.rotation.x = c.armR.el.rotation.x = -0.5;
   });
-  if (cut.t > 5.6) { cut = null; endGame('or'); }
+  if (cut.t > 6.5) { cut = null; endGame('or'); }
 }
 function resetScene() {
   bedPivot.position.set(0, 0, -1.55); bedPivot.rotation.y = 0; usG.position.set(0, 0, 0); usTill = 0; npcJob = null; P.pool.visible = false;
 }
 
 /* Va chạm và tìm đường */
-var COL = [[-0.65, 0.65, -2.8, -0.3], [-1.75, -1.15, -3.6, -3.0], [1.1, 1.8, -3.7, -3.0], [0.7, 1.2, -3.1, -2.7], [-5.35, -4.25, -4.5, -3.75], [4.3, 5.3, -4.6, -3.8], [5.9, 6.7, 0.1, 1.5], [-6.0, -5.2, 0.8, 1.6], [-1.45, -0.85, -1.25, -0.65], [10.25, 10.9, 0.3, 2.5], [10.2, 10.9, -2.5, -1.9]];
+var COL = [[-4.05, -2.75, -2.85, -0.3], [2.75, 4.05, -2.85, -0.3], [-4.05, -2.75, 2.25, 4.6], [-0.65, 0.65, 2.25, 4.6], [2.75, 4.05, 2.25, 4.6], [-2.75, -2.15, -2.75, -2.25], [2.15, 2.75, -2.75, -2.25], [-2.75, -2.15, 4.1, 4.6], [0.65, 1.25, 4.1, 4.6], [2.15, 2.75, 4.1, 4.6], [-0.65, 0.65, -2.8, -0.3], [-1.75, -1.15, -3.6, -3.0], [1.1, 1.8, -3.7, -3.0], [0.7, 1.2, -3.1, -2.7], [-5.35, -4.25, -4.5, -3.75], [4.3, 5.3, -4.6, -3.8], [5.9, 6.7, 0.1, 1.5], [-6.0, -5.2, 0.8, 1.6], [-1.45, -0.85, -1.25, -0.65], [10.25, 10.9, 0.3, 2.5], [10.2, 10.9, -2.5, -1.9]];
 var RX = 6.6, RZ = 4.6, PR = 0.3, XMAX = 10.2;
 function blocked(x, z) {
   if (x < -RX || x > XMAX || z < -RZ || z > RZ) return true;
