@@ -4,6 +4,6 @@
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "medsim", "database_id": "DÁN_MÃ_DATABASE_VÀO_ĐÂY" }
+    { "binding": "DB", "database_name": "medsim", "database_id": "f2e78898-2429-454e-94a8-2171f6dab843" }
   ]
 }
