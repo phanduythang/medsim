@@ -69,7 +69,10 @@ async function page(url, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : page(url, env);
+    if (!url.pathname.startsWith('/api/')) {
+      if (env.ASSETS) { const a = await env.ASSETS.fetch(req); if (a.status !== 404) return a; }
+      return page(url, env);
+    }
     try {
       const path = url.pathname.slice(5);
       if (path === 'health') return json({ medsim: true });
