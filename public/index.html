@@ -171,6 +171,7 @@ ul.lst small{color:var(--muted);display:block}
   #status{left:6px;max-width:74vw}#status div{font-size:11.5px}
   #actBtn{right:12px;left:172px;max-width:none;min-height:64px;font-size:16px;border-radius:16px;text-align:center}
   .lbl{font-size:12.5px;padding:6px 10px}}
+.pfHero{display:flex;align-items:center;gap:14px}.pfHero canvas{width:120px;height:144px;flex:none;border-radius:14px;background:radial-gradient(circle at 50% 78%,rgba(77,208,225,.22),rgba(77,208,225,0) 68%)}.pfInfo{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -232,11 +233,12 @@ ul.lst small{color:var(--muted);display:block}
 <section class="overlay on" id="start">
   <div class="sheet">
     <div class="eyebrow">MEDSIM · Bản chơi thử</div>
-    <h1 id="scTitle">Đa chấn thương, sốc mất máu tại buồng cấp cứu</h1>
+    <h1 id="scTitle" hidden>Đa chấn thương, sốc mất máu tại buồng cấp cứu</h1>
     <div class="card" id="pfCard">
-      <div class="row" style="align-items:center;justify-content:space-between">
-        <div><h2 style="margin:0" id="pfName">Điều dưỡng trực</h2><div class="note" id="pfSub"></div></div>
-        <div class="row" style="gap:8px"><button class="ghost" id="bEditChar" type="button" style="padding:9px 14px">Sửa nhân vật</button><button class="ghost insBtn" id="bInstall2" type="button" style="display:none;padding:9px 14px">Cài đặt ứng dụng</button></div>
+      <div class="pfHero">
+        <canvas id="pfCanvas" width="300" height="360" aria-hidden="true"></canvas>
+        <div class="pfInfo"><h2 style="margin:0" id="pfName">Điều dưỡng trực</h2><div class="note" id="pfSub"></div>
+        <div class="row" style="gap:8px;margin-top:12px"><button class="ghost" id="bEditChar" type="button" style="padding:9px 14px">Sửa nhân vật</button><button class="ghost insBtn" id="bInstall2" type="button" style="display:none;padding:9px 14px">Cài đặt ứng dụng</button></div></div>
       </div>
       <div class="acct" id="acct" style="display:none">
         <div id="acctOut">
@@ -3117,7 +3119,8 @@ function frame(now) {
   }
   if (player && !cut) walkersUpdate(now, dt);
   if (player && player.aura) { player.aura.ring.material.opacity = 0.6 + Math.sin(now / 420) * 0.25; player.aura.rotation.y = now / 1600; }
-  if (pv && $('setup').classList.contains('on')) { pv.h.g.rotation.y += dt * 0.7; animChar(pv.h, now, dt, false, null); if (pv.h.aura) pv.h.aura.ring.material.opacity = 0.6 + Math.sin(now / 420) * 0.25; pv.r.render(pv.s, pv.cam); }
+  if (!S && $('start').classList.contains('on') && !$('setup').classList.contains('on') && (!pv || pv.key !== PF.gender + PF.aura)) { suSel = { gender: PF.gender, aura: PF.aura }; pvBuild(); }
+  if (pv && ($('setup').classList.contains('on') || (!S && $('start').classList.contains('on')))) { pv.h.g.rotation.y += dt * 0.7; animChar(pv.h, now, dt, false, null); if (pv.h.aura) pv.h.aura.ring.material.opacity = 0.6 + Math.sin(now / 420) * 0.25; pv.r.render(pv.s, pv.cam); if (!$('setup').classList.contains('on')) { var pc = $('pfCanvas').getContext('2d'); pc.clearRect(0, 0, 300, 360); pc.drawImage($('pvCanvas'), 80, 0, 300, 460, 0, -50, 300, 460); } }
   if (now > monT) { monT = now + 90; drawMonitor(now / 1000); }
   // camera
   var px = player ? player.g.position.x : 0, pz = player ? player.g.position.z : 0, portrait = W / H < 0.8;
@@ -3167,7 +3170,7 @@ function pvBuild() {
     pv = { r: r, s: sc2, cam: cam, h: null };
   } catch (e) { return; } }
   if (pv.h) pv.s.remove(pv.h.g);
-  pv.h = human(suSel.gender === 'nam' ? LOOK.ddm : LOOK.dd); pv.h.aura = auraRing(AURA[suSel.aura][0]); pv.h.g.add(pv.h.aura); pv.s.add(pv.h.g); pv.h.g.rotation.y = 0.5;
+  pv.h = human(suSel.gender === 'nam' ? LOOK.ddm : LOOK.dd); pv.h.aura = auraRing(AURA[suSel.aura][0]); pv.h.g.add(pv.h.aura); pv.s.add(pv.h.g); pv.h.g.rotation.y = 0.5; pv.key = suSel.gender + suSel.aura;
 }
 function suPaint() {
   Array.prototype.forEach.call($('suGender').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === suSel.gender); });
