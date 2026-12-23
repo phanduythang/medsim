@@ -2686,8 +2686,8 @@ function buildPatient() {
   [0.6, 1.4, 2.2].forEach(function (z) { box(0.5, 0.08, 0.5, mat(0x4f8fa8), 10.55, 0.45, z); box(0.08, 0.5, 0.5, mat(0x4f8fa8), 10.78, 0.72, z); cyl(0.03, 0.03, 0.42, mat(0x90a4ae), 10.55, 0.21, z); });
   cyl(0.2, 0.16, 0.4, mat(0xb5764a), 10.5, 0.2, -2.2); sph(0.38, mat(0x3f9a5a), 10.5, 0.85, -2.2);
   // đường ray rèm và đầu giường khí y tế
-  box(2.6, 0.5, 0.12, mat(0xd9e4e1), 0, 1.7, -4.95);
-  [-0.9, -0.3, 0.3, 0.9].forEach(function (x, i) { cyl(0.07, 0.07, 0.06, mat([0x2e9e5b, 0xf2c200, 0x3b6fd6, 0xeeeeee][i]), x, 1.7, -4.86).rotation.x = Math.PI / 2; });
+  box(2.6, 0.5, 0.12, mat(0xd9e4e1), 0, 1.4, -4.95);
+  [-0.9, -0.3, 0.3, 0.9].forEach(function (x, i) { cyl(0.07, 0.07, 0.06, mat([0x2e9e5b, 0xf2c200, 0x3b6fd6, 0xeeeeee][i]), x, 1.4, -4.86).rotation.x = Math.PI / 2; });
 })();
 
 /* Giường và người bệnh */
@@ -2759,14 +2759,14 @@ var usG = new THREE.Group(), usTill = 0;
   var scr = add(new THREE.PlaneGeometry(0.56, 0.36), new THREE.MeshBasicMaterial({ map: monTex }), -1.45, 1.5, -3.235, null, true);
   // tay treo trần đầu giường: monitor theo dõi, bơm tiêm điện, hộp khí y tế
   var pend = mat(0xe8eef0), glow = function (c) { return new THREE.MeshBasicMaterial({ color: c }); };
-  box(0.2, 1.75, 0.2, pend, 0.98, 2.35, -3.05); box(0.5, 0.09, 0.3, steel, 0.98, 3.2, -3.05);
+  box(0.2, 2.0, 0.2, pend, 0.98, 1.0, -3.05); box(0.5, 0.06, 0.44, steel, 0.98, 0.03, -3.05);
   box(0.3, 0.9, 0.26, pend, 0.98, 1.3, -3.02);
   box(0.5, 0.05, 0.1, steel, 0.74, 1.86, -2.98);
   var hm = box(0.66, 0.46, 0.09, dark, 0.52, 1.78, -2.9); hm.rotation.x = -0.14; hm.rotation.y = -0.12;
   var hs = add(new THREE.PlaneGeometry(0.6, 0.38), new THREE.MeshBasicMaterial({ map: monTex }), 0.515, 1.787, -2.85, null, true); hs.rotation.x = -0.14; hs.rotation.y = -0.12;
   [1.52, 1.34, 1.16].forEach(function (y, i) { box(0.34, 0.14, 0.2, white, 0.98, y, -2.86); add(new THREE.PlaneGeometry(0.13, 0.07), glow([0x7dffb0, 0x7dd3fc, 0xfde68a][i]), 0.92, y, -2.755, null, true); box(0.1, 0.03, 0.03, steel, 1.08, y, -2.75); });
-  box(3.4, 0.42, 0.1, pend, 0, 1.62, -4.53); add(new THREE.PlaneGeometry(3.2, 0.05), glow(0xbdf3ff), 0, 1.86, -4.47, null, true);
-  [[-1.1, 0x2e7d32], [-0.8, 0xf9a825], [-0.5, 0x1565c0], [0.5, 0x2e7d32], [0.8, 0xf9a825]].forEach(function (q) { var o = cyl(0.055, 0.055, 0.04, mat(q[1]), q[0], 1.62, -4.47); o.rotation.x = Math.PI / 2; });
+  box(3.4, 0.42, 0.1, pend, 0, 1.36, -4.53); add(new THREE.PlaneGeometry(3.2, 0.05), glow(0xbdf3ff), 0, 1.6, -4.47, null, true);
+  [[-1.1, 0x2e7d32], [-0.8, 0xf9a825], [-0.5, 0x1565c0], [0.5, 0x2e7d32], [0.8, 0xf9a825]].forEach(function (q) { var o = cyl(0.055, 0.055, 0.04, mat(q[1]), q[0], 1.36, -4.47); o.rotation.x = Math.PI / 2; });
   // máy thở (trang trí)
   box(0.5, 1.0, 0.45, white, 1.45, 0.6, -3.35); box(0.4, 0.3, 0.05, dark, 1.45, 1.25, -3.3); cyl(0.2, 0.22, 0.1, steel, 1.45, 0.05, -3.35);
   // xe thuốc
