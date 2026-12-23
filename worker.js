@@ -57,10 +57,19 @@ async function exportCsv(url, env) {
   return new Response('\ufeff' + lines.join('\r\n'), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="medsim-diem.csv"', 'cache-control': 'no-store' } });
 }
 
+// Khi Worker được triển khai không kèm thư mục public (chưa nối với GitHub), trang game được lấy từ kho mã và lưu đệm 5 phút.
+async function page(url, env) {
+  if (url.pathname !== '/' && url.pathname !== '/index.html') return new Response('Not found', { status: 404 });
+  const src = env.PAGE_URL || 'https://raw.githubusercontent.com/phanduythang/medsim/main/public/index.html';
+  const r = await fetch(src, { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!r.ok) return new Response('Chua tai duoc trang game (' + r.status + ').', { status: 502, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(req) : page(url, env);
     try {
       const path = url.pathname.slice(5);
       if (path === 'health') return json({ medsim: true });
