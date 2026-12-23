@@ -1875,8 +1875,14 @@ function GGO(label, reqs, maxSev, msg, transfer, waitKey, waitMsg) {
   return { id: 'go', st: 'phone', grp: 'Bàn giao', who: 'any', once: true, label: label,
     need: function () { for (var i = 0; i < reqs.length; i++) if (S.done[reqs[i][0]] == null) return reqs[i][1];
       if (waitKey && S.f[waitKey] != null && S.t < S.f[waitKey]) return waitMsg + ', còn ' + mmss(S.f[waitKey] - S.t);
-      return S.sev > maxSev ? msg : null; },
-    run: function () { if (transfer) startTransfer(); else endGame('or'); } };
+      return S.sev > maxSev && S.rate >= 0 ? msg + ': tình trạng chưa có xu hướng cải thiện, còn việc cần làm' : null; },
+    run: function () {
+      var n = 0, was = S.sev > maxSev;
+      while (S.sev > maxSev && !S.over && !quizNow && n++ < 720) step(5);      // đã xử trí đủ: theo dõi thêm tới khi đáp ứng rồi mới bàn giao
+      if (S.over) return;
+      if (S.sev > maxSev || quizNow) { delete S.done.go; toast('warn', msg, 'Tiếp tục theo dõi và xử trí, rồi bàn giao lại.'); return; }
+      if (was) toast('info', 'Đã theo dõi thêm', 'Người bệnh đáp ứng với xử trí, đủ điều kiện bàn giao.');
+      if (transfer) startTransfer(); else endGame('or'); } };
 }
 function vsTxt(v) { return 'Mạch ' + vn(v.hr) + ', huyết áp ' + vn(v.sbp) + '/' + vn(v.dbp) + ' mmHg, thở ' + vn(v.rr) + ' lần/phút, SpO2 ' + vn(v.spo2) + '%'; }
 function GSC(key, D, o) {
@@ -2174,7 +2180,7 @@ GSC('ana1', { s0: 18, rate: 1.5, iv: true, temp: 37, gcs: [15, 14, 9], ok: { sbp
     GA('box', 'cart', 'Chuẩn bị', 'dd', 'at', 4, 5, 'Mang hộp thuốc cấp cứu phản vệ đến cạnh giường, để sẵn adrenalin và bơm tiêm'),
     GB('rest', 'bed', 'Xử trí tại chỗ', 'any', 4, 'at', 'Bôi thuốc chống ngứa, dặn người bệnh ngủ một giấc, sáng mai xem lại', 'Phản vệ độ I có thể chuyển nặng nhanh: phải theo dõi sát, ít nhất 24 giờ.', 6),
     GMON(5), gChart('Ghi phiếu theo dõi: ban da, hô hấp, mạch, huyết áp, SpO2', 240),
-    GA('antihist', 'cart', 'Thuốc', 'bs', 'hs', 8, 12, 'Diphenhydramin hoặc methylprednisolon, uống hoặc tiêm theo y lệnh', [-8, -1.4], { key: true }),
+    GA('antihist', 'cart', 'Thuốc', 'bs', 'hs', 8, 12, 'Diphenhydramin hoặc methylprednisolon, uống hoặc tiêm theo y lệnh', [-10, -2.2], { key: true }),
     GB('resume', 'cart', 'Thuốc', 'bs', 7, 'at', 'Truyền tiếp phần kháng sinh còn lại với tốc độ chậm hơn', 'Không dùng lại thuốc nghi gây phản vệ. Truyền tiếp có thể đẩy người bệnh sang độ II, III.', 15),
     GA('reassess', 'bed', 'Nhận định', 'dd', 'cm', 5, null, 'Đánh giá lại sau dùng thuốc: ban da, hô hấp, mạch, huyết áp', GR('Đánh giá lại', function (v) { return '<p>' + (v.k > 0.2 ? 'Mày đay còn nhiều, chưa lui.' : 'Mày đay nhạt dần, hết ngứa. Không xuất hiện triệu chứng hô hấp, tiêu hóa.') + ' ' + vsTxt(v) + '.</p>'; }), { need: function () { return S.done.antihist != null ? null : 'Chưa dùng thuốc theo y lệnh'; }, key: true }),
     GA('card', 'phone', 'Báo cáo', 'any', 'at', 3, null, 'Ghi thuốc nghi ngờ vào hồ sơ, chuẩn bị thẻ dị ứng, báo cáo phản ứng có hại của thuốc'),
@@ -2377,7 +2383,12 @@ Object.keys(NUR).forEach(function (k) {
 var C = SC.trauma;
 function newState(role, mode) { var s = C.init(role, mode); s.sc = pick.sc; s.ord = {}; s.ordN = 0; s.ordAt = null; s.trap = false; return s; }
 function vit() { return C.vit(); }
-function step(dt) { C.step(dt); ordTick(); }
+function step(dt) { C.step(dt); ordTick(); goTell(); }
+function goTell() {
+  if (!S || S.over || S.goTold || quizNow || S.t < 20) return;
+  var g = ACTIONS.filter(function (a) { return a.id === 'go'; })[0];
+  if (g && S.done.go == null && !(g.need && g.need())) { S.goTold = true; toast('info', 'Đủ điều kiện bàn giao', 'Đến Điện thoại và chọn mục Bàn giao để kết thúc ca.'); }
+}
 
 function award(id, pts, cat, label, by) {
   var late = by != null && S.t / 60 > by;
@@ -2394,7 +2405,7 @@ function fb(kind, title, text) {           // phản hồi tức thì chỉ có 
 function lbl(a) { return typeof a.label === 'function' ? a.label() : a.label; }
 function doAction(a) {
   var blk = a.need && a.need();
-  if (blk) { toast('warn', 'Chưa làm được', blk); return; }
+  if (blk) { toast('warn', 'Chưa làm được', blk + (a.id === 'go' && S.mode === 'practice' ? ' Ở chế độ luyện tập, đóng bảng để thời gian chạy tiếp.' : '')); return; }
   if (a.once && S.done[a.id] != null) return;
   var ordered = isOrd(a);
   if (ordered && !S.ord[a.id]) return;
