@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2228">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MEDSIM">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>MEDSIM buồng cấp cứu</title>
 <meta name="claude:search" content="Game mô phỏng 3D buồng cấp cứu hồi sức: người chơi vào vai điều dưỡng, đi lại trong buồng bệnh, nói chuyện với người bệnh và xử trí ca bệnh nặng. Mười sáu ca chia ba cấp độ: phản vệ, hạ đường huyết, phản ứng truyền máu, sốc nhiệt, hen, co giật, nhồi máu cơ tim, đột quỵ, xuất huyết tiêu hóa, nhiễm toan ceton, tăng kali, ngừng tuần hoàn, sốc nhiễm khuẩn, đa chấn thương, ARDS, chấn thương sọ não. Lưu điểm và tiến độ theo hồ sơ người chơi. Có monitor sống, các trạm thao tác và bảng tổng kết chấm điểm. Còn gọi là medical simulation, serious game cấp cứu, trauma resuscitation simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,6 +80,12 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #joyK{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#67e8f9 55%,#0891b2);box-shadow:0 4px 12px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.35)}
 @media (pointer:coarse){#joy{display:block}#hint{display:none}}
 .nm{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-size:11.5px;font-weight:700;color:#06161a;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 9px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+#gate{position:fixed;inset:0;z-index:32;background:rgba(3,12,15,.92);display:none;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+#gate.on{display:flex;align-items:flex-start;justify-content:center}
+#gate .gbox{width:100%;max-width:520px;margin-top:6vh;background:#0b2228;border:1px solid var(--line);border-radius:16px;padding:18px}
+#gate h2{margin:0 0 4px;font-family:var(--display);font-size:20px} #gate .fld{min-width:100%} #gate .go,#gate .ghost{flex:1;min-height:48px}
+#gate .orln{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--muted);font-size:12.5px}#gate .orln::before,#gate .orln::after{content:'';flex:1;height:1px;background:var(--line)}
+#gate #gBtn{width:100%;display:flex;justify-content:center;margin-top:4px}
 #setup{position:fixed;inset:0;z-index:30;background:rgba(3,12,15,.86);display:none;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
 #setup.on{display:block}
 #setup .box{max-width:860px;margin:0 auto;background:#0b2228;border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -180,6 +192,17 @@ ul.lst small{color:var(--muted);display:block}
 <div id="labels"></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="flash" style="position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9"></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
+  <div class="gbox">
+    <div class="eyebrow">MEDSIM · Mô phỏng điều dưỡng cấp cứu</div>
+    <h2 id="gateT">Đăng nhập để vào ca trực</h2>
+    <div class="note" style="margin-bottom:12px">Có hai cách: tạo tài khoản bằng tên đăng nhập và mật khẩu, hoặc đăng nhập bằng Google. Sau đó bạn sẽ thiết lập nhân vật.</div>
+    <div id="gateBody"></div>
+    <div class="note" id="gateNote" style="margin-top:10px;color:var(--warn)"></div>
+    <button class="ghost insBtn" id="bInstall1" type="button" style="display:none;width:100%;margin-top:12px;min-height:46px">Cài đặt ứng dụng lên thiết bị</button>
+    <div class="note insHelp" id="insHelp1" style="display:none;margin-top:8px"></div>
+  </div>
+</div>
 <div id="setup" role="dialog" aria-modal="true" aria-labelledby="suT">
   <div class="box">
     <div class="hd"><b id="suT">Thiết lập điều dưỡng trực</b><span>Thiết lập một lần, dùng cho các ca sau. Có thể sửa lại bất cứ lúc nào.</span></div>
@@ -213,7 +236,7 @@ ul.lst small{color:var(--muted);display:block}
     <div class="card" id="pfCard">
       <div class="row" style="align-items:center;justify-content:space-between">
         <div><h2 style="margin:0" id="pfName">Điều dưỡng trực</h2><div class="note" id="pfSub"></div></div>
-        <button class="ghost" id="bEditChar" type="button" style="padding:9px 14px">Sửa nhân vật</button>
+        <div class="row" style="gap:8px"><button class="ghost" id="bEditChar" type="button" style="padding:9px 14px">Sửa nhân vật</button><button class="ghost insBtn" id="bInstall2" type="button" style="display:none;padding:9px 14px">Cài đặt ứng dụng</button></div>
       </div>
       <div class="acct" id="acct" style="display:none">
         <div id="acctOut">
@@ -225,11 +248,16 @@ ul.lst small{color:var(--muted);display:block}
           <div class="row" style="margin-top:8px;align-items:center">
             <button class="go" id="bLogin" type="button" style="padding:10px 16px">Đăng nhập</button>
             <button class="ghost" id="bReg" type="button" style="padding:10px 16px">Tạo tài khoản mới</button>
+          </div>
+          <div id="gWrap" style="display:none">
+            <div class="orln"><span>hoặc dùng tài khoản Google</span></div>
             <div id="gBtn"></div>
+            <div class="note" style="text-align:center;margin-top:6px">Lần đầu bấm nút này, tài khoản sẽ được tạo tự động từ Google, không cần đặt mật khẩu.</div>
           </div>
         </div>
         <div id="acctIn" style="display:none" class="row"><span class="note" id="acctWho" style="flex:1"></span><button class="ghost" id="bLogout" type="button" style="padding:8px 12px">Đăng xuất</button></div>
       </div>
+      <div class="note insHelp" id="insHelp2" style="display:none;margin-top:8px"></div>
       <div class="note" id="pfNote" style="margin-top:8px"></div>
     </div>
     <h2>Chọn ca bệnh theo cấp độ</h2>
@@ -1732,9 +1760,10 @@ function pfNote(msg) {
   $('pfName').textContent = PF.name || 'Điều dưỡng trực';
   $('pfSub').textContent = (PF.facility ? PF.facility + ' · ' : '') + (PF.gender === 'nam' ? 'Điều dưỡng nam' : 'Điều dưỡng nữ');
   $('acct').style.display = ONLINE ? '' : 'none';
-  $('acctOut').style.display = PF.token ? 'none' : ''; $('acctIn').style.display = PF.token ? '' : 'none';
+  $('acctIn').style.display = PF.token ? '' : 'none';
+  $('gate').classList.toggle('on', ONLINE && !PF.token && !window.__noSetup); $('gateNote').textContent = msg || '';
   $('acctWho').textContent = 'Đã đăng nhập: ' + (PF.code || '') + (PF.klass ? ' · lớp ' + PF.klass : '');
-  $('pfNote').textContent = msg || (ONLINE ? (PF.token ? 'Điểm mỗi lượt chơi được lưu vào tài khoản và bảng xếp hạng.' : 'Đăng nhập hoặc tạo tài khoản để lưu điểm lên máy chủ. Chưa đăng nhập vẫn chơi được, điểm chỉ lưu trên thiết bị này.')
+  $('pfNote').textContent = msg || (ONLINE ? (PF.token ? 'Điểm mỗi lượt chơi được lưu vào tài khoản và bảng xếp hạng.' : 'Hãy đăng nhập để vào ca trực.')
     : 'Điểm và tiến độ được lưu trên thiết bị này. Tài khoản và bảng xếp hạng chung chỉ có ở bản đặt trên máy chủ.');
 }
 function pfPush() { if (ONLINE && PF.token && PF.name) return api('profile', { token: PF.token, name: PF.name, facility: PF.facility, gender: PF.gender, aura: PF.aura, klass: PF.klass }); return Promise.resolve(); }
@@ -1756,11 +1785,30 @@ function googleInit() {
   var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
   sc.onload = function () { try {
     google.accounts.id.initialize({ client_id: HEALTH.google, callback: function (r) { pfNote('Đang kết nối...'); api('google', { credential: r.credential }).then(function (j) { authDone(j, false); }); } });
+    $('gWrap').style.display = '';
     google.accounts.id.renderButton($('gBtn'), { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'vi' });
   } catch (e) {} };
   document.head.appendChild(sc);
 }
 function pfJoin() { return Promise.resolve(); }
+/* Cài đặt ứng dụng (PWA): chỉ có ở bản đặt trên máy chủ */
+var insEvt = null, insDone = false;
+function insStandalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+function insPaint() {
+  var show = ONLINE && !insStandalone() && !insDone;
+  ['bInstall1', 'bInstall2'].forEach(function (id) { $(id).style.display = show ? '' : 'none'; });
+  if (!show) ['insHelp1', 'insHelp2'].forEach(function (id) { $(id).style.display = 'none'; });
+}
+function insClick(n) {
+  if (insEvt) { var e = insEvt; insEvt = null; e.prompt(); if (e.userChoice) e.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { insDone = true; insPaint(); } }); return; }
+  var ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var h = $('insHelp' + n); h.style.display = '';
+  h.textContent = ios ? 'Trên iPhone, iPad: mở trang này bằng Safari, bấm nút Chia sẻ rồi chọn “Thêm vào Màn hình chính”.'
+    : 'Mở menu của trình duyệt (dấu ba chấm) rồi chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”. Nếu không thấy, hãy mở trang bằng Chrome hoặc Edge.';
+}
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); insEvt = e; insPaint(); });
+window.addEventListener('appinstalled', function () { insDone = true; insEvt = null; insPaint(); });
+
 function loadBoard() {
   if (!ONLINE) { $('lbCard').style.display = 'none'; return; }
   $('lbCard').style.display = '';
@@ -3140,15 +3188,22 @@ $('bSuSave').onclick = function () {
   $('setup').classList.remove('on'); if (!S) spawnPeople('dd'); pfNote();
 };
 bindPick('pickMode', 'mode');
+$('gateBody').appendChild($('acctOut'));
 $('pfClass').value = PF.klass || ''; $('auUser').value = PF.token ? '' : (PF.code || '');
 $('bLogin').onclick = function () { authDo('login'); }; $('bReg').onclick = function () { authDo('register'); };
-$('bLogout').onclick = function () { PF.token = ''; lsSet('medsim.profile', PF); pfNote(); };
+$('bLogout').onclick = function () { PF.token = ''; PF.name = ''; PF.facility = ''; lsSet('medsim.profile', PF); $('auUser').value = PF.code || ''; pfNote(); };
 $('bEditChar').onclick = function () { openSetup(); };
+$('bInstall1').onclick = function () { insClick(1); }; $('bInstall2').onclick = function () { insClick(2); };
 $('bUnlock').onclick = function () { lsSet('medsim.unlockAll', !lsGet('medsim.unlockAll', false)); renderLevels(); };
-api('health').then(function (j) { HEALTH = j; ONLINE = !!(j && j.medsim && j.accounts); if (ONLINE && PF.token) api('profile', { token: PF.token }).then(function (r) { if (r && r.error) { PF.token = ''; lsSet('medsim.profile', PF); } pfNote(); }); pfNote(); googleInit(); loadBoard(); });
+api('health').then(function (j) {
+  HEALTH = j; ONLINE = !!(j && j.medsim && j.accounts);
+  insPaint(); if (ONLINE && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+  var after = function () { pfNote(); if ((!ONLINE || PF.token) && !PF.name && !window.__noSetup) openSetup(); };
+  if (ONLINE && PF.token) api('profile', { token: PF.token }).then(function (r) { if (r && r.error) { PF.token = ''; lsSet('medsim.profile', PF); } after(); }); else after();
+  googleInit(); loadBoard();
+});
 $('bStart').onclick = startGame;
 spawnPeople('dd'); S = newState('dd', 'practice'); syncVisuals(); S = null; renderLevels(); showBest(); pfNote();
-if (!PF.name && !window.__noSetup) openSetup();
 window.MEDSIM = { get S() { return S; }, step: step, vit: function () { return vit(); }, get ACTIONS() { return ACTIONS; }, doAction: doAction, start: startGame, pick: pick, frame: frame, goStation: goStation, findPath: findPath, end: endGame, get quiz() { return quizNow; }, answer: answerQuiz, isOrd: isOrd };
 requestAnimationFrame(frame);
 })();

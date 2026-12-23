@@ -100,13 +100,15 @@ async function exportCsv(url, env) {
   return new Response('\ufeff' + lines.join('\r\n'), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="medsim-diem.csv"', 'cache-control': 'no-store' } });
 }
 
-// Khi chưa nối với GitHub, trang game được lấy từ kho mã và lưu đệm 5 phút.
+// Khi chưa nối với GitHub, trang game và các tệp tĩnh (biểu tượng, manifest, sw.js) được lấy từ thư mục public của kho mã, lưu đệm 5 phút.
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json; charset=utf-8', json: 'application/json; charset=utf-8', png: 'image/png', svg: 'image/svg+xml', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8' };
 async function page(url, env) {
-  if (url.pathname !== '/' && url.pathname !== '/index.html') return new Response('Not found', { status: 404 });
-  const src = env.PAGE_URL || 'https://raw.githubusercontent.com/phanduythang/medsim/main/public/index.html';
-  const r = await fetch(src, { cf: { cacheTtl: 300, cacheEverything: true } });
-  if (!r.ok) return new Response('Chua tai duoc trang game (' + r.status + ').', { status: 502, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  return new Response(r.body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+  const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1), ext = name.split('.').pop().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name) || name === '_worker.js' || !TYPES[ext]) return new Response('Not found', { status: 404 });
+  const base = env.PAGE_BASE || 'https://raw.githubusercontent.com/phanduythang/medsim/main/public/';
+  const r = await fetch(base + name, { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!r.ok) return new Response('Not found (' + r.status + ')', { status: r.status === 404 ? 404 : 502, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return new Response(r.body, { headers: { 'content-type': TYPES[ext], 'cache-control': name === 'sw.js' ? 'no-cache' : 'public, max-age=300' } });
 }
 
 export default {
