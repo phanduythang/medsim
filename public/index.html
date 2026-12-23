@@ -63,9 +63,35 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #actBtn{position:fixed;right:16px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;
   padding:14px 18px;font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.45);display:none;max-width:60vw}
 #actBtn small{display:block;font-weight:500;font-size:11px;opacity:.75}
-#joy{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;z-index:6;background:rgba(255,255,255,.08);
-  border:2px solid rgba(255,255,255,.25);display:none;touch-action:none}
-#joyK{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55)}
+#joy{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:140px;height:140px;border-radius:50%;z-index:6;
+  background:radial-gradient(circle at 50% 50%,rgba(34,211,238,.10) 0 38%,rgba(6,22,26,.72) 39% 100%);border:3px solid rgba(34,211,238,.75);box-shadow:0 0 0 4px rgba(6,22,26,.55),0 8px 22px rgba(0,0,0,.5);display:none;touch-action:none}
+#joy i{position:absolute;width:0;height:0;border:9px solid transparent;opacity:.9;pointer-events:none}
+#joy i.u{left:50%;top:9px;margin-left:-9px;border-bottom-color:#e9fbff;border-top-width:0}
+#joy i.d{left:50%;bottom:9px;margin-left:-9px;border-top-color:#e9fbff;border-bottom-width:0}
+#joy i.l{top:50%;left:9px;margin-top:-9px;border-right-color:#e9fbff;border-left-width:0}
+#joy i.r{top:50%;right:9px;margin-top:-9px;border-left-color:#e9fbff;border-right-width:0}
+#joy em{position:absolute;left:0;right:0;top:-24px;text-align:center;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#e9fbff;text-shadow:0 1px 3px #000;pointer-events:none}
+#joyK{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#67e8f9 55%,#0891b2);box-shadow:0 4px 12px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.35)}
+@media (pointer:coarse){#joy{display:block}#hint{display:none}}
+.nm{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-size:11.5px;font-weight:700;color:#06161a;background:rgba(255,255,255,.9);border-radius:999px;padding:2px 9px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+#setup{position:fixed;inset:0;z-index:30;background:rgba(3,12,15,.86);display:none;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}
+#setup.on{display:block}
+#setup .box{max-width:860px;margin:0 auto;background:#0b2228;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#setup .hd{padding:14px 18px;border-bottom:1px solid var(--line)} #setup .hd b{font-family:var(--display);font-size:18px;display:block} #setup .hd span{font-size:12.5px;color:var(--muted)}
+#setup .bd{display:grid;grid-template-columns:260px 1fr;gap:0}
+#setup .pv{padding:16px;border-right:1px solid var(--line);text-align:center}
+#setup .pv canvas{width:100%;max-width:230px;height:230px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(circle at 50% 75%,#12414b,#071a1f)}
+#setup .pv b{display:block;margin-top:10px;font-size:16px} #setup .pv span{font-size:12.5px;color:var(--muted)}
+#setup .fm{padding:16px;display:flex;flex-direction:column;gap:12px}
+#setup .lb{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#67e8f9;margin-bottom:5px;display:block;text-transform:uppercase}
+#setup .seg{display:grid;gap:8px} #setup .seg.g2{grid-template-columns:1fr 1fr} #setup .seg.g3{grid-template-columns:repeat(3,1fr)}
+#setup .seg button{font:inherit;font-weight:600;color:var(--ink);background:#0a1c21;border:1px solid var(--line);border-radius:10px;padding:11px 10px;min-height:46px;display:flex;align-items:center;gap:8px;justify-content:center}
+#setup .seg button[aria-pressed="true"]{border-color:#22d3ee;background:#0e3a45;box-shadow:0 0 0 1px #22d3ee inset}
+#setup .seg button u{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none;border:2px solid rgba(255,255,255,.5)}
+#setup .ft{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#setup .ft .note{flex:1;min-width:180px}
+.acct{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+@media (max-width:640px){#setup{padding:0}#setup .box{border-radius:0;border-left:0;border-right:0;min-height:100%}#setup .bd{grid-template-columns:1fr}#setup .pv{border-right:0;border-bottom:1px solid var(--line);padding:12px}#setup .pv canvas{height:170px;max-width:170px}#setup .seg.g3{grid-template-columns:1fr 1fr}#setup .ft .go{width:100%}}
 #hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;color:var(--muted);background:rgba(6,22,26,.7);padding:4px 10px;border-radius:999px;z-index:3;white-space:nowrap}
 
 /* Bảng hành động */
@@ -125,7 +151,14 @@ h2{font-family:var(--display);font-size:17px;margin:6px 0 0}
 ul.lst{margin:4px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:5px}
 ul.lst li.ok::marker{color:var(--good)} ul.lst li.miss::marker{color:var(--warn)} ul.lst li.err::marker{color:var(--crit)}
 ul.lst small{color:var(--muted);display:block}
-@media (max-width:520px){.pick,.cats{grid-template-columns:1fr}.vit{min-width:50px;padding:3px 7px}.vit b{font-size:17px}#hint{display:none}}
+@media (max-width:520px){.pick,.cats{grid-template-columns:1fr}#hint{display:none}
+  #hud{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 6px 0}
+  .vit{min-width:0;padding:3px 4px;text-align:center}.vit b{font-size:17px}.vit span{font-size:9.5px;white-space:nowrap}
+  #hudR{grid-column:1/-1;margin-left:0;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:4px}
+  #hudR>*{min-height:36px}
+  #status{left:6px;max-width:74vw}#status div{font-size:11.5px}
+  #actBtn{right:12px;left:172px;max-width:none;min-height:64px;font-size:16px;border-radius:16px;text-align:center}
+  .lbl{font-size:12.5px;padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -147,8 +180,25 @@ ul.lst small{color:var(--muted);display:block}
 <div id="labels"></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="flash" style="position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9"></div>
+<div id="setup" role="dialog" aria-modal="true" aria-labelledby="suT">
+  <div class="box">
+    <div class="hd"><b id="suT">Thiết lập điều dưỡng trực</b><span>Thiết lập một lần, dùng cho các ca sau. Có thể sửa lại bất cứ lúc nào.</span></div>
+    <div class="bd">
+      <div class="pv"><canvas id="pvCanvas" width="460" height="460"></canvas><b id="pvName">Điều dưỡng trực</b><span id="pvFac"></span></div>
+      <div class="fm">
+        <div class="row">
+          <label class="fld"><span class="lb">Tên nhân vật *</span><input id="suName" maxlength="40" autocomplete="off" placeholder="Ví dụ: ĐD Nguyễn Lan"></label>
+          <label class="fld"><span class="lb">Tên cơ sở y tế</span><input id="suFac" maxlength="60" autocomplete="off" placeholder="Ví dụ: Bệnh viện Quân y 103"></label>
+        </div>
+        <div><span class="lb">Giới tính nhân vật</span><div class="seg g2" id="suGender"><button type="button" data-v="nu">Điều dưỡng nữ</button><button type="button" data-v="nam">Điều dưỡng nam</button></div></div>
+        <div><span class="lb">Màu vòng sáng dưới chân</span><div class="seg g3" id="suAura"></div></div>
+      </div>
+    </div>
+    <div class="ft"><span class="note" id="suNote">Nhân vật được lưu trên thiết bị này; khi đã đăng nhập sẽ lưu cả vào tài khoản.</span><button class="go" id="bSuSave" type="button">Lưu và vào ca trực</button></div>
+  </div>
+</div>
 <div id="hint">Phím W A S D để đi · E để thao tác · hoặc bấm vào tên trạm</div>
-<div id="joy"><div id="joyK"></div></div>
+<div id="joy" aria-label="Cần điều khiển di chuyển"><em>DI CHUYỂN</em><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><div id="joyK"></div></div>
 <button id="actBtn" type="button"></button>
 
 <section id="panel" aria-label="Bảng hành động">
@@ -161,10 +211,24 @@ ul.lst small{color:var(--muted);display:block}
     <div class="eyebrow">MEDSIM · Bản chơi thử</div>
     <h1 id="scTitle">Đa chấn thương, sốc mất máu tại buồng cấp cứu</h1>
     <div class="card" id="pfCard">
-      <h2 style="margin-top:0">Hồ sơ người chơi</h2>
-      <div class="row">
-        <label class="fld">Mã học viên hoặc biệt danh<input id="pfCode" maxlength="24" autocomplete="off" spellcheck="false"></label>
-        <label class="fld">Mã lớp (nếu có)<input id="pfClass" maxlength="24" autocomplete="off" spellcheck="false"></label>
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <div><h2 style="margin:0" id="pfName">Điều dưỡng trực</h2><div class="note" id="pfSub"></div></div>
+        <button class="ghost" id="bEditChar" type="button" style="padding:9px 14px">Sửa nhân vật</button>
+      </div>
+      <div class="acct" id="acct" style="display:none">
+        <div id="acctOut">
+          <div class="row">
+            <label class="fld">Tên đăng nhập<input id="auUser" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+            <label class="fld">Mật khẩu<input id="auPass" type="password" maxlength="100" autocomplete="current-password"></label>
+            <label class="fld">Mã lớp (nếu có)<input id="pfClass" maxlength="24" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="row" style="margin-top:8px;align-items:center">
+            <button class="go" id="bLogin" type="button" style="padding:10px 16px">Đăng nhập</button>
+            <button class="ghost" id="bReg" type="button" style="padding:10px 16px">Tạo tài khoản mới</button>
+            <div id="gBtn"></div>
+          </div>
+        </div>
+        <div id="acctIn" style="display:none" class="row"><span class="note" id="acctWho" style="flex:1"></span><button class="ghost" id="bLogout" type="button" style="padding:8px 12px">Đăng xuất</button></div>
       </div>
       <div class="note" id="pfNote" style="margin-top:8px"></div>
     </div>
@@ -1650,7 +1714,7 @@ SC.resp.level = 3; SC.resp.blurb = 'Viêm phổi do hít sau mổ. Hỗ trợ ox
 SC.tbi.level = 3; SC.tbi.blurb = 'Ngã cao, hôn mê, đồng tử không đều. Chống tổn thương não thứ phát, xử trí tụt kẹt, chuyển mổ.';
 function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-var PF = lsGet('medsim.profile', { code: '', klass: '', token: '' }), REC = lsGet('medsim.records', []), ONLINE = false;
+var PF = lsGet('medsim.profile', { code: '', klass: '', token: '' }), HEALTH = null, REC = lsGet('medsim.records', []), ONLINE = false;
 function bestOf(sc) { var b = null; REC.forEach(function (r) { if (r.sc === sc && (b == null || r.score > b)) b = r.score; }); return b; }
 function passed(sc) { return REC.some(function (r) { return r.sc === sc && r.how === 'or' && r.score >= 50; }); }
 function levelOpen(n) { return n === 1 || lsGet('medsim.unlockAll', false) || LEVELS[n - 2].list.some(passed); }
@@ -1659,32 +1723,56 @@ function api(path, body) {              // chỉ hoạt động khi game đượ
     var done = false, fin = function (v) { if (!done) { done = true; res(v); } };
     setTimeout(function () { fin(null); }, 4000);
     try { fetch('api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined)
-      .then(function (r) { return r.ok ? r.json() : null; }).then(fin).catch(function () { fin(null); }); } catch (e) { fin(null); }
+      .then(function (r) { return r.json(); }).then(fin).catch(function () { fin(null); }); } catch (e) { fin(null); }
   });
 }
-function pfNote() {
-  $('pfNote').textContent = ONLINE ? (PF.token ? 'Đã kết nối máy chủ lớp học. Điểm được lưu vào bảng xếp hạng của lớp.' : 'Có máy chủ lớp học. Nhập mã học viên và mã lớp để lưu điểm vào bảng xếp hạng.')
-    : 'Điểm và tiến độ được lưu trên thiết bị này' + (PF.code ? ' cho ' + PF.code : '') + '. Bảng xếp hạng chung chỉ có khi game được đặt trên máy chủ lớp học.';
+var AURA = { cyan: [0x22d3ee, 'Xanh lơ'], gold: [0xfbbf24, 'Vàng kim'], jade: [0x34d399, 'Xanh ngọc'], violet: [0xc084fc, 'Tím'], rose: [0xfb7185, 'Hồng đỏ'], ice: [0xbfdbfe, 'Xanh băng'] };
+if (!PF.gender) PF.gender = 'nu'; if (!AURA[PF.aura]) PF.aura = 'cyan'; PF.name = PF.name || ''; PF.facility = PF.facility || '';
+function pfNote(msg) {
+  $('pfName').textContent = PF.name || 'Điều dưỡng trực';
+  $('pfSub').textContent = (PF.facility ? PF.facility + ' · ' : '') + (PF.gender === 'nam' ? 'Điều dưỡng nam' : 'Điều dưỡng nữ');
+  $('acct').style.display = ONLINE ? '' : 'none';
+  $('acctOut').style.display = PF.token ? 'none' : ''; $('acctIn').style.display = PF.token ? '' : 'none';
+  $('acctWho').textContent = 'Đã đăng nhập: ' + (PF.code || '') + (PF.klass ? ' · lớp ' + PF.klass : '');
+  $('pfNote').textContent = msg || (ONLINE ? (PF.token ? 'Điểm mỗi lượt chơi được lưu vào tài khoản và bảng xếp hạng.' : 'Đăng nhập hoặc tạo tài khoản để lưu điểm lên máy chủ. Chưa đăng nhập vẫn chơi được, điểm chỉ lưu trên thiết bị này.')
+    : 'Điểm và tiến độ được lưu trên thiết bị này. Tài khoản và bảng xếp hạng chung chỉ có ở bản đặt trên máy chủ.');
 }
-function pfJoin() {
-  if (!ONLINE || !PF.code) return Promise.resolve();
-  return api('join', { code: PF.code, klass: PF.klass, token: PF.token }).then(function (j) {
-    if (j && j.token) { PF.token = j.token; lsSet('medsim.profile', PF); } else if (j && j.error) { PF.token = ''; $('pfNote').textContent = j.error; return; }
-    pfNote(); loadBoard();
-  });
+function pfPush() { if (ONLINE && PF.token && PF.name) return api('profile', { token: PF.token, name: PF.name, facility: PF.facility, gender: PF.gender, aura: PF.aura, klass: PF.klass }); return Promise.resolve(); }
+function authDone(j, fresh) {
+  if (!j || !j.token) { pfNote((j && j.error) || 'Không kết nối được máy chủ. Hãy thử lại.'); return; }
+  PF.token = j.token; PF.code = j.profile.username; $('auPass').value = '';
+  if (j.profile.name && !fresh) { PF.name = j.profile.name; PF.facility = j.profile.facility; PF.gender = j.profile.gender; PF.aura = AURA[j.profile.aura] ? j.profile.aura : 'cyan'; PF.klass = j.profile.klass || PF.klass; }
+  else pfPush();
+  lsSet('medsim.profile', PF); pfNote(); loadBoard(); if (!S) spawnPeople('dd'); if (!PF.name) openSetup();
 }
+function authDo(kind) {
+  var u = $('auUser').value.trim(), pw = $('auPass').value; PF.klass = $('pfClass').value.trim().toUpperCase();
+  if (u.length < 3 || pw.length < 6) { pfNote('Tên đăng nhập cần ít nhất 3 ký tự và mật khẩu ít nhất 6 ký tự.'); return; }
+  pfNote('Đang kết nối...');
+  api(kind, { username: u, password: pw, klass: PF.klass }).then(function (j) { authDone(j, kind === 'register'); });
+}
+function googleInit() {
+  if (!HEALTH || !HEALTH.google || googleInit.done) return; googleInit.done = true;
+  var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+  sc.onload = function () { try {
+    google.accounts.id.initialize({ client_id: HEALTH.google, callback: function (r) { pfNote('Đang kết nối...'); api('google', { credential: r.credential }).then(function (j) { authDone(j, false); }); } });
+    google.accounts.id.renderButton($('gBtn'), { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'vi' });
+  } catch (e) {} };
+  document.head.appendChild(sc);
+}
+function pfJoin() { return Promise.resolve(); }
 function loadBoard() {
   if (!ONLINE) { $('lbCard').style.display = 'none'; return; }
   $('lbCard').style.display = '';
   api('leaderboard?klass=' + encodeURIComponent(PF.klass || '') + '&sc=' + encodeURIComponent(pick.sc)).then(function (j) {
     var box = $('lbBody'); box.innerHTML = '';
-    if (!j || !j.rows || !j.rows.length) { box.textContent = 'Chưa có điểm nào cho ca này trong lớp ' + (PF.klass || '(chưa nhập mã lớp)') + '.'; return; }
-    j.rows.forEach(function (r, i) { var d = el('div', 'lbrow'); d.appendChild(el('span', null, (i + 1) + '. ' + r.code)); d.appendChild(el('b', null, r.best + ' điểm · ' + r.n + ' lượt')); box.appendChild(d); });
+    if (!j || !j.rows || !j.rows.length) { box.textContent = 'Chưa có điểm nào cho ca này' + (PF.klass ? ' trong lớp ' + PF.klass : '') + '.'; return; }
+    j.rows.forEach(function (r, i) { var d = el('div', 'lbrow'); d.appendChild(el('span', null, (i + 1) + '. ' + r.code + (r.facility ? ' · ' + r.facility : ''))); d.appendChild(el('b', null, r.best + ' điểm · ' + r.n + ' lượt')); box.appendChild(d); });
   });
 }
 function saveRecord(r) {
   REC.push(r); if (REC.length > 300) REC = REC.slice(-300); lsSet('medsim.records', REC);
-  if (ONLINE && PF.token) api('score', { token: PF.token, sc: r.sc, role: r.role, mode: r.mode, score: r.score, outcome: r.how, sim_time: Math.round(r.t) });
+  if (ONLINE && PF.token) api('score', { token: PF.token, sc: r.sc, mode: r.mode, score: r.score, outcome: r.how, sim_time: Math.round(r.t) });
 }
 function renderLevels() {
   var box = $('scList'); box.innerHTML = '';
@@ -2586,6 +2674,16 @@ var usG = new THREE.Group(), usTill = 0;
   cyl(0.03, 0.03, 1.3, steel, -1.45, 0.65, -3.3); cyl(0.22, 0.25, 0.05, steel, -1.45, 0.03, -3.3);
   box(0.62, 0.44, 0.12, dark, -1.45, 1.5, -3.3);
   var scr = add(new THREE.PlaneGeometry(0.56, 0.36), new THREE.MeshBasicMaterial({ map: monTex }), -1.45, 1.5, -3.235, null, true);
+  // tay treo trần đầu giường: monitor theo dõi, bơm tiêm điện, hộp khí y tế
+  var pend = mat(0xe8eef0), glow = function (c) { return new THREE.MeshBasicMaterial({ color: c }); };
+  box(0.2, 1.75, 0.2, pend, 0.98, 2.35, -3.05); box(0.5, 0.09, 0.3, steel, 0.98, 3.2, -3.05);
+  box(0.3, 0.9, 0.26, pend, 0.98, 1.3, -3.02);
+  box(0.5, 0.05, 0.1, steel, 0.74, 1.86, -2.98);
+  var hm = box(0.66, 0.46, 0.09, dark, 0.52, 1.78, -2.9); hm.rotation.x = -0.14; hm.rotation.y = -0.12;
+  var hs = add(new THREE.PlaneGeometry(0.6, 0.38), new THREE.MeshBasicMaterial({ map: monTex }), 0.515, 1.787, -2.85, null, true); hs.rotation.x = -0.14; hs.rotation.y = -0.12;
+  [1.52, 1.34, 1.16].forEach(function (y, i) { box(0.34, 0.14, 0.2, white, 0.98, y, -2.86); add(new THREE.PlaneGeometry(0.13, 0.07), glow([0x7dffb0, 0x7dd3fc, 0xfde68a][i]), 0.92, y, -2.755, null, true); box(0.1, 0.03, 0.03, steel, 1.08, y, -2.75); });
+  box(3.4, 0.42, 0.1, pend, 0, 1.62, -4.53); add(new THREE.PlaneGeometry(3.2, 0.05), glow(0xbdf3ff), 0, 1.86, -4.47, null, true);
+  [[-1.1, 0x2e7d32], [-0.8, 0xf9a825], [-0.5, 0x1565c0], [0.5, 0x2e7d32], [0.8, 0xf9a825]].forEach(function (q) { var o = cyl(0.055, 0.055, 0.04, mat(q[1]), q[0], 1.62, -4.47); o.rotation.x = Math.PI / 2; });
   // máy thở (trang trí)
   box(0.5, 1.0, 0.45, white, 1.45, 0.6, -3.35); box(0.4, 0.3, 0.05, dark, 1.45, 1.25, -3.3); cyl(0.2, 0.22, 0.1, steel, 1.45, 0.05, -3.35);
   // xe thuốc
@@ -2641,11 +2739,41 @@ function drawMonitor(time) {
 var LOOK = { bs: { coat: true, shirt: 0xa9c8ec, top: 0xffffff, pants: 0x3a3f4a, shoe: 0x2a2623, hair: 0x1d1a1a, eye: 0x4a2f1b, brow: -0.1 },
   dd: { top: 0x2f9db3, trim: 0x23869b, pants: 0x2f9db3, shoe: 0xf7f8f9, hair: 0x5a3323, style: 'pony', eye: 0x5b3a21, lash: true, lip: 0xc9605f, brow: -0.14 } };
 var player = null, npc = null, npc2 = null;
+LOOK.ddm = { top: 0x2f9db3, trim: 0x23869b, pants: 0x2f9db3, shoe: 0xf7f8f9, hair: 0x1d1a1a, eye: 0x4a2f1b, brow: -0.1 };
+var WALK_LOOK = [{ coat: true, shirt: 0xf3c6d3, top: 0xffffff, pants: 0x3a3f4a, shoe: 0x2a2623, hair: 0x2b1d16, style: 'pony', eye: 0x4a2f1b, lash: true, lip: 0xc9605f, brow: -0.12 },
+  { top: 0x5c7fd6, trim: 0x4566b8, pants: 0x5c7fd6, shoe: 0xf7f8f9, hair: 0x1d1a1a, eye: 0x4a2f1b, brow: -0.1 },
+  { top: 0x6aa84f, trim: 0x4f8a38, pants: 0x6aa84f, shoe: 0xf7f8f9, hair: 0x3b2a20, style: 'pony', eye: 0x5b3a21, lash: true, lip: 0xc9605f, brow: -0.14 }];
+var WALK_PT = [[8.9, -3.2], [8.9, 0.4], [8.9, 3.4], [7.9, 3.45], [5.2, 3.6], [2.6, 3.9], [-2.6, 3.9], [-5.4, 3.5], [-5.6, -1.6], [5.4, -1.8], [3.6, 1.2], [-3.6, 1.4]].filter(function (q) { return true; });
+var walkers = [];
+function auraRing(colorHex) {
+  var g = new THREE.Group();
+  var m1 = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.5, 48), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+  var m2 = new THREE.Mesh(new THREE.CircleGeometry(0.4, 40), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }));
+  m1.rotation.x = m2.rotation.x = -Math.PI / 2; m1.position.y = 0.035; m2.position.y = 0.03; g.add(m1); g.add(m2); g.ring = m1; return g;
+}
+function playerLook() { return PF.gender === 'nam' ? LOOK.ddm : LOOK.dd; }
+function walkersUpdate(now, dt) {
+  walkers.forEach(function (w) {
+    var p = w.c.g.position, moving = false;
+    if (w.path.length) {
+      var tx = w.path[0][0] - p.x, tz = w.path[0][1] - p.z, d = Math.hypot(tx, tz);
+      if (d < 0.1) w.path.shift(); else { var sp = Math.min(d, w.sp * dt); p.x += tx / d * sp; p.z += tz / d * sp; w.c.yaw = Math.atan2(tx, tz); moving = true; }
+      if (!w.path.length) w.wait = now + 2500 + Math.random() * 6000;
+    } else if (now > w.wait) { var q = WALK_PT[Math.floor(Math.random() * WALK_PT.length)]; w.path = findPath(p.x, p.z, q[0], q[1]); if (!w.path.length) w.wait = now + 1000; }
+    var dy = w.c.yaw - w.c.g.rotation.y; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+    w.c.g.rotation.y += dy * Math.min(1, dt * 8); w.c.lookY = 0;
+    animChar(w.c, now, dt, moving, null);
+  });
+}
 LOOK.dd2 = { top: 0x6f8fd8, trim: 0x4f6fb8, pants: 0x6f8fd8, shoe: 0xf7f8f9, hair: 0x1d1a1a, eye: 0x4a2f1b, lash: true, lip: 0xc9605f, style: 'pony' };
 function spawnPeople(role) {
   if (player) scene.remove(player.g); if (npc) scene.remove(npc.g); if (npc2) scene.remove(npc2.g);
   npc2 = human(LOOK.dd2); npc2.g.visible = false;
-  player = human(LOOK[role]); npc = human(LOOK[role === 'bs' ? 'dd' : 'bs']);
+  player = human(role === 'dd' ? playerLook() : LOOK[role]); npc = human(LOOK[role === 'bs' ? 'dd' : 'bs']);
+  player.aura = auraRing(AURA[PF.aura][0]); player.g.add(player.aura);
+  walkers.forEach(function (w) { scene.remove(w.c.g); }); walkers = [];
+  [[8.9, -2.4], [-5.2, 3.5], [8.9, 2.2]].forEach(function (q, i) { var c = human(WALK_LOOK[i]); c.g.position.set(q[0], 0, q[1]); walkers.push({ c: c, path: [], wait: performance.now() + 800 + i * 1700, sp: 1.25 + i * 0.2 }); });
+  $('nmMe').textContent = PF.name || 'Bạn';
   player.g.position.set(0, 0, 3); player.g.rotation.y = Math.PI;
   npc.g.position.set(-1.15, 0, -0.95); npc.g.rotation.y = Math.PI / 2; npc.yaw = Math.PI / 2; player.yaw = Math.PI;
 }
@@ -2805,6 +2933,7 @@ Object.keys(STN).forEach(function (k) {
   $('labels').appendChild(b); STN[k].el = b; STN[k].base = STN[k].name;
 });
 var bubPt = el('div', 'bub'), bubNpc = el('div', 'bub npc'); $('labels').appendChild(bubPt); $('labels').appendChild(bubNpc);
+var nmMe = el('div', 'nm', ''); nmMe.id = 'nmMe'; $('labels').appendChild(nmMe);
 var ptTill = 0, npcTill = 0, nextAmb = 8;
 function ptSay(t, sec) { if (!t) return; bubPt.textContent = t; bubPt.classList.add('on'); ptTill = performance.now() + (sec || 4) * 1000; }
 function npcSay(t) { bubNpc.textContent = t; bubNpc.classList.add('on'); npcTill = performance.now() + 3200; }
@@ -2906,6 +3035,9 @@ function frame(now) {
     }
     if (now > hudT) { hudT = now + 250; updateHUD(); }
   }
+  if (player && !cut) walkersUpdate(now, dt);
+  if (player && player.aura) { player.aura.ring.material.opacity = 0.6 + Math.sin(now / 420) * 0.25; player.aura.rotation.y = now / 1600; }
+  if (pv && $('setup').classList.contains('on')) { pv.h.g.rotation.y += dt * 0.7; animChar(pv.h, now, dt, false, null); if (pv.h.aura) pv.h.aura.ring.material.opacity = 0.6 + Math.sin(now / 420) * 0.25; pv.r.render(pv.s, pv.cam); }
   if (now > monT) { monT = now + 90; drawMonitor(now / 1000); }
   // camera
   var px = player ? player.g.position.x : 0, pz = player ? player.g.position.z : 0, portrait = W / H < 0.8;
@@ -2915,6 +3047,7 @@ function frame(now) {
   // nhãn
   Object.keys(STN).forEach(function (k) { var s = STN[k]; s.ring.material.opacity = k === nearSt ? 0.6 + Math.sin(now / 180) * 0.35 : 0.4; if (s.off) s.el.style.display = 'none'; else place(s.el, s.lx, s.ly, s.lz, true); });
   if (now > ptTill) bubPt.classList.remove('on'); if (now > npcTill) bubNpc.classList.remove('on');
+  if (player && S && !S.over && !$('start').classList.contains('on')) place(nmMe, player.g.position.x, 2.0, player.g.position.z); else nmMe.style.display = 'none';
   place(bubPt, bedPivot.position.x, 1.45, bedPivot.position.z - 0.85); if (npc) place(bubNpc, npc.g.position.x, 2.05, npc.g.position.z);
   renderer.render(scene, camera);
   if (!window.__noLoop) requestAnimationFrame(frame);
@@ -2945,16 +3078,45 @@ function startGame() {
   toast('info', pick.role === 'bs' ? 'Bạn là bác sĩ trực' : 'Bạn là điều dưỡng trực', C.hint);
   ptSay(C.first, 5);
 }
+var pv = null, suSel = { gender: 'nu', aura: 'cyan' };
+function pvBuild() {
+  if (!pv) { try {
+    var r = new THREE.WebGLRenderer({ canvas: $('pvCanvas'), antialias: true, alpha: true }); r.outputEncoding = THREE.sRGBEncoding; r.setPixelRatio(1);
+    var sc2 = new THREE.Scene(); sc2.add(new THREE.HemisphereLight(0xffffff, 0x35505a, 1.05)); var dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(2, 4, 3); sc2.add(dl);
+    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 30); cam.position.set(0, 1.35, 4.3); cam.lookAt(0, 0.92, 0);
+    pv = { r: r, s: sc2, cam: cam, h: null };
+  } catch (e) { return; } }
+  if (pv.h) pv.s.remove(pv.h.g);
+  pv.h = human(suSel.gender === 'nam' ? LOOK.ddm : LOOK.dd); pv.h.aura = auraRing(AURA[suSel.aura][0]); pv.h.g.add(pv.h.aura); pv.s.add(pv.h.g); pv.h.g.rotation.y = 0.5;
+}
+function suPaint() {
+  Array.prototype.forEach.call($('suGender').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === suSel.gender); });
+  Array.prototype.forEach.call($('suAura').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === suSel.aura); });
+  $('pvName').textContent = $('suName').value.trim() || 'Điều dưỡng trực'; $('pvFac').textContent = $('suFac').value.trim();
+}
+function openSetup() {
+  suSel = { gender: PF.gender, aura: PF.aura }; $('suName').value = PF.name || ''; $('suFac').value = PF.facility || '';
+  $('suNote').textContent = 'Nhân vật được lưu trên thiết bị này; khi đã đăng nhập sẽ lưu cả vào tài khoản.';
+  $('setup').classList.add('on'); pvBuild(); suPaint();
+}
+Object.keys(AURA).forEach(function (k) { var b = el('button', null, ''); b.type = 'button'; b.dataset.v = k; var u = document.createElement('u'); u.style.background = '#' + ('000000' + AURA[k][0].toString(16)).slice(-6); b.appendChild(u); b.appendChild(document.createTextNode(AURA[k][1])); $('suAura').appendChild(b); });
+['suGender', 'suAura'].forEach(function (id) { $(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; suSel[id === 'suGender' ? 'gender' : 'aura'] = b.dataset.v; pvBuild(); suPaint(); }); });
+$('suName').addEventListener('input', suPaint); $('suFac').addEventListener('input', suPaint);
+$('bSuSave').onclick = function () {
+  var n = $('suName').value.trim(); if (n.length < 2) { $('suNote').textContent = 'Hãy nhập tên nhân vật (ít nhất 2 ký tự).'; $('suName').focus(); return; }
+  PF.name = n; PF.facility = $('suFac').value.trim(); PF.gender = suSel.gender; PF.aura = suSel.aura; lsSet('medsim.profile', PF); pfPush();
+  $('setup').classList.remove('on'); if (!S) spawnPeople('dd'); pfNote();
+};
 bindPick('pickMode', 'mode');
-$('pfCode').value = PF.code || ''; $('pfClass').value = PF.klass || '';
-['pfCode', 'pfClass'].forEach(function (id) {
-  $(id).addEventListener('input', function () { var c = $('pfCode').value.trim(), k = $('pfClass').value.trim(); if (c !== PF.code || k !== PF.klass) PF.token = ''; PF.code = c; PF.klass = k; lsSet('medsim.profile', PF); pfNote(); });
-  $(id).addEventListener('change', function () { pfJoin(); });
-});
+$('pfClass').value = PF.klass || ''; $('auUser').value = PF.token ? '' : (PF.code || '');
+$('bLogin').onclick = function () { authDo('login'); }; $('bReg').onclick = function () { authDo('register'); };
+$('bLogout').onclick = function () { PF.token = ''; lsSet('medsim.profile', PF); pfNote(); };
+$('bEditChar').onclick = function () { openSetup(); };
 $('bUnlock').onclick = function () { lsSet('medsim.unlockAll', !lsGet('medsim.unlockAll', false)); renderLevels(); };
-api('health').then(function (j) { ONLINE = !!(j && j.medsim); pfNote(); if (ONLINE) pfJoin().then(loadBoard); });
+api('health').then(function (j) { HEALTH = j; ONLINE = !!(j && j.medsim && j.accounts); if (ONLINE && PF.token) api('profile', { token: PF.token }).then(function (r) { if (r && r.error) { PF.token = ''; lsSet('medsim.profile', PF); } pfNote(); }); pfNote(); googleInit(); loadBoard(); });
 $('bStart').onclick = startGame;
 spawnPeople('dd'); S = newState('dd', 'practice'); syncVisuals(); S = null; renderLevels(); showBest(); pfNote();
+if (!PF.name && !window.__noSetup) openSetup();
 window.MEDSIM = { get S() { return S; }, step: step, vit: function () { return vit(); }, get ACTIONS() { return ACTIONS; }, doAction: doAction, start: startGame, pick: pick, frame: frame, goStation: goStation, findPath: findPath, end: endGame, get quiz() { return quizNow; }, answer: answerQuiz, isOrd: isOrd };
 requestAnimationFrame(frame);
 })();

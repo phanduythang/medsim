@@ -50,3 +50,10 @@ Giải nén gói, mở cửa sổ dòng lệnh tại thư mục vừa giải né
 - Hệ thống chỉ lưu mã học viên, mã lớp và điểm; không lưu họ tên, không lưu dữ liệu người bệnh. Nên dùng mã số thay cho họ tên thật.
 - Học viên đổi điện thoại sẽ phải dùng mã mới (hoặc giảng viên xóa dòng cũ trong bảng `players`).
 - Cập nhật game: thay file `public/index.html` rồi chạy lại `npx wrangler deploy`.
+
+## Tài khoản người chơi (cập nhật)
+
+- Người chơi tạo tài khoản bằng tên đăng nhập và mật khẩu ngay trong game. Máy chủ không lưu mật khẩu, chỉ lưu kết quả băm PBKDF2-SHA256 100.000 vòng kèm muối ngẫu nhiên.
+- Mỗi lần đăng nhập ở thiết bị mới sẽ làm phiên ở thiết bị cũ hết hiệu lực.
+- Đăng nhập Google chỉ bật khi đặt biến `GOOGLE_CLIENT_ID`. Tạo mã này tại Google Cloud Console (APIs & Services, Credentials, OAuth client ID, loại Web application) và thêm địa chỉ game vào mục Authorized JavaScript origins.
+- Trên Cloudflare Pages, mã máy chủ nằm ở `public/_worker.js` (bản sao của `worker.js`).
