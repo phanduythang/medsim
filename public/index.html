@@ -187,6 +187,7 @@ ul.lst small{color:var(--muted);display:block}
     <div class="vit"><b id="clock">00:00</b><span>Thời gian ca bệnh</span></div>
     <button class="hbtn" id="bFile" type="button">Hồ sơ</button>
     <button class="hbtn" id="bSnd" type="button" aria-pressed="true">Âm: bật</button>
+    <button class="hbtn" id="bView" type="button" aria-pressed="true">Toàn cảnh</button>
   </div>
 </div>
 <div id="status"></div>
@@ -3031,15 +3032,19 @@ function tone(f, dur, vol, type) {
   try { var o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.value = vol; o.connect(g); g.connect(AC.destination);
     g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur); o.start(); o.stop(AC.currentTime + dur + 0.02); } catch (e) {}
 }
+$('bView').onclick = function () { viewWide = !viewWide; lsSet('medsim.view', viewWide ? 'wide' : 'near'); viewPaint(); toast('info', viewWide ? 'Góc nhìn toàn cảnh' : 'Góc nhìn cận cảnh', viewWide ? 'Thấy cả hai dãy giường. Bấm lại để nhìn gần.' : 'Camera bám sát điều dưỡng. Bấm lại để xem toàn buồng.'); };
+function viewPaint() { $('bView').textContent = viewWide ? 'Toàn cảnh' : 'Cận cảnh'; $('bView').setAttribute('aria-pressed', viewWide); }
 $('bSnd').onclick = function () { sndOn = !sndOn; this.textContent = 'Âm: ' + (sndOn ? 'bật' : 'tắt'); this.setAttribute('aria-pressed', sndOn); };
 
 /* ============ 6. VÒNG LẶP ============ */
 var tmpV = new THREE.Vector3(), camT = new THREE.Vector3(0, 0, 0), lastT = performance.now(), W = 1, H = 1, monT = 0, hudT = 0;
+var viewWide = lsGet('medsim.view', 'wide') !== 'near', camK = viewWide ? 1 : 0;
+function camFov() { var pt = W / H < 0.8; camera.fov = (pt ? 55 : 42) + ((pt ? 66 : 50) - (pt ? 55 : 42)) * camK; camera.updateProjectionMatrix(); }
 function resize() {
   W = window.innerWidth; H = window.innerHeight; renderer.setSize(W, H, false);
-  camera.aspect = W / H; camera.fov = W / H < 0.8 ? 55 : 42; camera.updateProjectionMatrix();
+  camera.aspect = W / H; camFov();
 }
-window.addEventListener('resize', resize); resize();
+window.addEventListener('resize', resize); resize(); viewPaint();
 function place(elm, x, y, z, keep) {
   tmpV.set(x, y, z).project(camera);
   var back = tmpV.z > 1;
@@ -3126,7 +3131,10 @@ function frame(now) {
   var px = player ? player.g.position.x : 0, pz = player ? player.g.position.z : 0, portrait = W / H < 0.8;
   if (cut) { px = bedPivot.position.x; pz = bedPivot.position.z; }
   camT.x += (px * 0.9 - camT.x) * 0.08; camT.z += (pz * 0.9 - camT.z) * 0.08;
-  camera.position.set(camT.x, portrait ? 6.4 : 4.7, camT.z + (portrait ? 7.4 : 6.6)); camera.lookAt(camT.x, 1.0, camT.z - 0.9);
+  var kT = viewWide && !cut ? 1 : 0; if (Math.abs(kT - camK) > 0.002) { camK += (kT - camK) * 0.07; camFov(); } else if (camK !== kT) { camK = kT; camFov(); }
+  var nx = camT.x, ny = portrait ? 6.4 : 4.7, nz = camT.z + (portrait ? 7.4 : 6.6), wx = camT.x * 0.25, wy = portrait ? 15.5 : 9.6, wz = portrait ? 15.2 : 11.4, wl = portrait ? 1.3 : 0.9;
+  camera.position.set(nx + (wx - nx) * camK, ny + (wy - ny) * camK, nz + (wz - nz) * camK);
+  camera.lookAt(nx + (wx - nx) * camK, 1.0, camT.z - 0.9 + (wl - (camT.z - 0.9)) * camK);
   // nhãn
   Object.keys(STN).forEach(function (k) { var s = STN[k]; s.ring.material.opacity = k === nearSt ? 0.6 + Math.sin(now / 180) * 0.35 : 0.4; if (s.off) s.el.style.display = 'none'; else place(s.el, s.lx, s.ly, s.lz, true); });
   if (now > ptTill) bubPt.classList.remove('on'); if (now > npcTill) bubNpc.classList.remove('on');
